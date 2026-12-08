@@ -1,0 +1,13 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "AN-NOOR INTERNATIONAL MADRASAH",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Madrasah",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "com.annor.madrasah",
+  "description": "এটি একটি দ্বিনি শিক্ষা প্রতিষ্ঠানের অফিসিয়াল App"
+}
