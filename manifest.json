@@ -8,8 +8,7 @@
   "short_name": "Madrasah",
   "start_url": "/",
   "theme_color": "#ffffff",
-  "id": "com.annor.madrasah",
-  "description": "এটি একটি দ্বিনি শিক্ষা প্রতিষ্ঠানের অফিসিয়াল App",
+  "description": "এটি একটি দ্বীনি শিক্ষা প্রতিষ্ঠানের অফিসিয়াল App",
   "icons": [
     {
       "src": "https://annoorinternationalmadrasah.github.io/Official_Website/72.png",
@@ -61,7 +60,8 @@
     {
       "src": "https://annoorinternationalmadrasah.github.io/Official_Website/1024.png",
       "sizes": "1024x1024",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
