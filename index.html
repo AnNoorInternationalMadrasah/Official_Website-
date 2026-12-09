@@ -773,14 +773,14 @@
       <span id="introLogoFallback" class="hidden intro-logo-fallback"><i class="fa-solid fa-mosque"></i></span>
     </div>
     <div class="intro-arabic" lang="ar" dir="rtl">
-      <span class="spoken-word" data-syl="bismillah">بِسْمِ اللَّهِ</span>
-      <span class="spoken-word" data-syl="rahman">الرَّحْمَٰنِ</span>
+      <span class="spoken-word" data-syl="bismillahi">بِسْمِ اللّٰهِ</span>
+      <span class="spoken-word" data-syl="rrahman">الرَّحْمٰنِ</span>
       <span class="spoken-word" data-syl="rahim">الرَّحِيمِ</span>
     </div>
     <div class="intro-bn">
-      <span class="spoken-word" data-syl="bismillah">বিসমিল্লাহির</span>
-      <span class="spoken-word" data-syl="rahman">রাহমানির</span>
-      <span class="spoken-word" data-syl="rahim">রাহিম</span>
+      <span class="spoken-word" data-syl="bismillahi">বিসমিল্লাহির</span>
+      <span class="spoken-word" data-syl="rrahman">রহমানির</span>
+      <span class="spoken-word" data-syl="rahim">রহিম</span>
     </div>
     <p class="text-emerald-100 text-xs mt-3">আন-নূর ইন্টারন্যাশনাল মাদ্রাসা</p>
     <p id="introStatusText" class="mt-3 text-xs text-emerald-100/85">বিসমিল্লাহির রাহমানির রাহিম তিলাওয়াত চলছে…</p>
@@ -856,7 +856,7 @@
 <!-- QUICK NAV -->
 <div id="quickNav" class="max-w-6xl mx-auto w-full px-4 pt-4 flex flex-wrap gap-2 justify-center text-xs no-print">
     <button onclick="showSection('publicView')" class="px-3.5 py-1.5 rounded-xl bg-emerald-800/80 text-gold-300 hover:bg-emerald-700 border border-emerald-600 font-semibold transition shadow"><i class="fa-solid fa-house mr-1"></i> মূল পেজ</button>
-    <button onclick="openActivePortalOrLogin()" class="px-3.5 py-1.5 rounded-xl bg-gold-500 text-emerald-950 hover:bg-gold-400 font-bold transition shadow"><i class="fa-solid fa-user-lock mr-1"></i> পোর্টালে লগইন</button>
+    <button onclick="openActivePortalOrLogin()" class="px-3.5 py-1.5 rounded-xl bg-gold-500 text-emerald-950 hover:bg-gold-400 font-bold transition shadow"><i class="fa-solid fa-user-lock mr-1"></i> লগইন করুন</button>
     <button onclick="showSection('complaintSection')" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 border border-amber-500/40 font-semibold transition shadow"><i class="fa-solid fa-comment-dots mr-1"></i> অভিযোগ বক্স</button>
     <button onclick="showSection('admissionSection')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 font-semibold transition shadow"><i class="fa-solid fa-user-plus mr-1"></i> অনলাইন ভর্তি</button>
 </div>
@@ -1072,6 +1072,7 @@
                 <option value="discipline">শৃঙ্খলা</option>
                 <option value="infrastructure">অবকাঠামো</option>
                 <option value="other">অন্যান্য</option>
+                <option value="other">ব্যাক্তিগত পরামর্শ</option>
             </select>
         </div>
         <div>
@@ -1281,7 +1282,7 @@
         <div class="glass-card p-5 rounded-2xl space-y-4">
             <h4 class="font-bold text-sm text-amber-300 border-b border-emerald-700/50 pb-2 flex items-center gap-2"><i class="fa-solid fa-user-plus text-gold-400"></i> নতুন ছাত্র যোগ করুন</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div><label class="block font-semibold text-slate-200 mb-1">ইউজার আইডি (যেমন: Nur21):</label><input type="text" id="addStudentId" placeholder="Nur21" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">ইউজার আইডি (যেমন: Abdullah1):</label><input type="text" id="addStudentId" placeholder="Nur21" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
                 <div><label class="block font-semibold text-slate-200 mb-1">নাম (ইংরেজি / বাংলা):</label><input type="text" id="addStudentName" placeholder="Md. Abdullah / মুহাম্মদ আব্দুল্লাহ" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
                 <div><label class="block font-semibold text-slate-200 mb-1">পিতার নাম:</label><input type="text" id="addStudentFatherName" placeholder="পিতার নাম" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
                 <div><label class="block font-semibold text-slate-200 mb-1">মাতার নাম:</label><input type="text" id="addStudentMotherName" placeholder="মাতার নাম" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
@@ -2185,7 +2186,7 @@
     function loadFaqs() {
         const faqs = [
             { q: 'ভর্তি এবং সেশন ফি কত?', a: 'শ্রেণি ভেদে ভর্তি এবং সেশন ফি ১,৫০০ থেকে ২,২০০ টাকা।' },
-            { q: 'মাসিক বেতন কত?', a: 'প্লে-নার্সারি ৮০০/৯০০ ৳, ১ম-৩য় ১২০০/১৫০০৳, পরামর্শ সাপেক্ষে সেক্রিফাইস করা হবে ইনশাআল্লাহ।' },
+            { q: 'মাসিক বেতন কত?', a: 'প্লে-নার্সারি ১০০০ ৳, ১ম-৩য় ১২০০/১৫০০৳, পরামর্শ সাপেক্ষে সেক্রিফাইস করা হবে ইনশাআল্লাহ।' },
             { q: 'অভিভাবক পোর্টাল কীভাবে ব্যবহার করব?', a: 'অভিভাবক লগইনে আপনার সন্তানের ইউজার আইডি ও পাসওয়ার্ড দিন, তারপর সব তথ্য লাইভ দেখতে পাবেন। আইডি বা পাসওয়ার্ড না পেলে অফিস চলাকালীন সময়ে যোগাযোগ করুন।' },
             { q: 'ছুটির দিন কীভাবে জানব?', a: 'পোর্টালে মাসিক ক্যালেন্ডার সেকশনে সব ছুটি মার্ক করা থাকে এবং বকেয়া ফিও দেখা যায়।' }
         ];
@@ -3833,7 +3834,7 @@
       }
       if(!player){startBismillahSpeechFallback();return;}
       introAwaitingGesture=false;
-      setIntroStatus('বিসমিল্লাহির রাহমানির রাহিম তিলাওয়াত চলছে…','তিলাওয়াত শেষ হলে স্বয়ংক্রিয়ভাবে পোর্টালে প্রবেশ করবে।');
+      setIntroStatus('বিসমিল্লাহির রহমানির রহিম তিলাওয়াত চলছে…','তিলাওয়াত শেষ হলে স্বয়ংক্রিয়ভাবে পোর্টালে প্রবেশ করবে।');
       const playPromise=player.play();
       if(playPromise&&typeof playPromise.then==='function'){
         playPromise.then(()=>{
@@ -3845,7 +3846,7 @@
         }).catch(err=>{
           if(err&&err.name==='NotAllowedError'&&!fromGesture){
             introAwaitingGesture=true;
-            setIntroStatus('বিসমিল্লাহির রাহমানির রাহিম শুনতে স্ক্রিনে স্পর্শ করুন','ব্রাউজার স্বয়ংক্রিয় অডিও আটকেছে — একবার টাচ করলে তিলাওয়াত শুরু হবে।');
+            setIntroStatus('বিসমিল্লাহির রহমানির রহিম শুনতে স্ক্রিনে স্পর্শ করুন','ব্রাউজার স্বয়ংক্রিয় অডিও আটকেছে — একবার টাচ করলে তিলাওয়াত শুরু হবে।');
             return;
           }
           startBismillahSpeechFallback();
