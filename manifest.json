@@ -4,61 +4,61 @@
   "display": "standalone",
   "name": "AN-NOOR INTERNATIONAL MADRASAH",
   "orientation": "any",
-  "scope": "/",
+  "scope": "/Official_Website-/",
   "short_name": "Madrasah",
-  "start_url": "/",
+  "start_url": "/Official_Website-/",
   "theme_color": "#ffffff",
   "description": "এটি একটি দ্বীনি শিক্ষা প্রতিষ্ঠানের অফিসিয়াল App",
   "icons": [
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/72.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/72.png",
       "sizes": "72x72",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/96.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/96.png",
       "sizes": "96x96",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/128.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/128.png",
       "sizes": "128x128",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/144.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/144.png",
       "sizes": "144x144",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/152.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/152.png",
       "sizes": "152x152",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/180.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/192.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/256.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/256.png",
       "sizes": "256x256",
       "type": "image/png"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/512.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://annoorinternationalmadrasah.github.io/Official_Website/1024.png",
+      "src": "https://annoorinternationalmadrasah.github.io/Official_Website-/1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "maskable"
