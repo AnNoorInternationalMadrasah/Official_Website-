@@ -4,7 +4,7 @@
 "description": "এটি একটি দ্বীনি শিক্ষা প্রতিষ্ঠানের অফিসিয়াল App",
 "lang": "bn",
 "dir": "ltr",
-"display": "standalone",
+"display": "fullscreen",
 "orientation": "any",
 "scope": "/Official_Website-/",
 "start_url": "/Official_Website-/",
