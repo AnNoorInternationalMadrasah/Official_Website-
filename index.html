@@ -4986,6 +4986,13 @@ body[data-palette="white"] span {
             showToast(`${val.title || 'নোটিফিকেশন'}: ${val.message || ''}`);
         });
     }
+document.querySelectorAll('button').forEach(button => {
+        if (button.textContent.includes('সাদা থিম')) {
+            button.addEventListener('click', () => {
+                document.body.setAttribute('data-palette', 'white');
+            });
+        }
+    });
 </script>
 </body>
 </html>
