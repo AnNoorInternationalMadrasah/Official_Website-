@@ -113,19 +113,29 @@
             --orb-1: rgba(251, 191, 36, 0.48);
             --orb-2: rgba(217, 119, 6, 0.42);
         }
-         /* 5. Pure White */
-        body[data-palette="white"] {
-          --bg-grad: linear-gradient(125deg, #ffffff 0%, #f1f5f9 35%, #e2e8f0 70%, #f8fafc 100%);
-          --bg-grad-light: linear-gradient(125deg, #ffffff 0%, #f8fafc 45%, #f1f5f9 75%, #ffffff 100%);
-          --glass-bg: rgba(255, 255, 255, 0.85);
-          --glass-border: rgba(148, 163, 184, 0.4);
-          --accent-primary: #0f172a;
-          --accent-secondary: #334155;
-          --accent-glow: rgba(15, 23, 42, 0.15);
-          --header-bg: rgba(255, 255, 255, 0.9);
-          --orb-1: rgba(203, 213, 225, 0.4);
-          --orb-2: rgba(148, 163, 184, 0.3);
-}
+        /* 5. Pure White */
+       body[data-palette="white"] {
+           --bg-grad: linear-gradient(125deg, #ffffff 0%, #f1f5f9 35%, #e2e8f0 70%, #f8fafc 100%);
+           --bg-grad-light: linear-gradient(125deg, #ffffff 0%, #f8fafc 45%, #f1f5f9 75%, #ffffff 100%);
+           --glass-bg: rgba(255, 255, 255, 0.85);
+           --glass-border: rgba(148, 163, 184, 0.4);
+           --accent-primary: #0f172a;
+           --accent-secondary: #334155;
+           --accent-glow: rgba(15, 23, 42, 0.15);
+           --header-bg: rgba(255, 255, 255, 0.9);
+           --orb-1: rgba(203, 213, 225, 0.4);
+           --orb-2: rgba(148, 163, 184, 0.3);
+        }
+
+body[data-palette="white"],
+body[data-palette="white"] h1,
+body[data-palette="white"] h2,
+body[data-palette="white"] h3,
+body[data-palette="white"] p,
+body[data-palette="white"] span {
+    color: #0f172a !important;
+        }
+        
         
         /* ========== RIGHT-SIDE GAP & HORIZONTAL OVERFLOW FIX ========== */
         html, body {
