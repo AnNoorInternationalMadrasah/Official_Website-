@@ -27,6 +27,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
 
     <script>
         if (typeof tailwind !== 'undefined') {
@@ -906,9 +907,34 @@ body[data-palette="white"] * {
             box-shadow: 0 0 0 2px var(--accent-glow), 0 8px 18px -4px rgba(0, 0, 0, 0.45);
             transform: translateY(-1px);
         }
+
+        /* Login-first access gate: preserve the existing site, but hide all portal UI until auth succeeds. */
+        body.auth-locked header,
+        body.auth-locked #announcementBar,
+        body.auth-locked #quickNav,
+        body.auth-locked footer,
+        body.auth-locked #bottomNavWrapper,
+        body.auth-locked #backToTop,
+        body.auth-locked #whatsappBtn { display: none !important; }
+        body.auth-locked main { display: block !important; }
+        body.auth-locked main > div:not(#loginSection) { display: none !important; }
+        body.auth-locked #loginSection { display: block !important; }
+        body.auth-locked .ambient-bg-layer { opacity: .35; }
+        .att-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+        .att-choice { min-width:72px; padding:6px 10px; border-radius:10px; font-size:11px; font-weight:800; border:1px solid rgba(148,163,184,.35); background:rgba(15,23,42,.55); color:#cbd5e1; }
+        .att-choice.is-present.active { background:#047857; color:#ecfdf5; border-color:#34d399; box-shadow:0 0 0 2px rgba(52,211,153,.18); }
+        .att-choice.is-absent.active { background:#b91c1c; color:#fff1f2; border-color:#fb7185; box-shadow:0 0 0 2px rgba(251,113,133,.18); }
+        .admin-stat-action { width:100%; cursor:pointer; text-align:center; }
+        .admin-stat-action:focus-visible { outline:2px solid var(--accent-primary); outline-offset:3px; }
+        #notifDropdown { width:min(92vw,380px); max-height:min(70vh,520px); }
+        #notifList { min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+        #notifList .notification-item { white-space:normal; line-height:1.55; overflow-wrap:anywhere; }
+        #notifList .notification-item.unread { border-left:3px solid #fbbf24; }
+        .guardian-child-switcher { width:min(100%,320px); background:rgba(2,44,34,.85); color:#fff; border:1px solid rgba(251,191,36,.5); border-radius:12px; padding:8px 10px; }
+        .account-switcher-list { max-height:180px; overflow:auto; }
     </style>
 </head>
-<body data-palette="emerald" class="antialiased min-h-screen flex flex-col justify-between">
+<body data-palette="emerald" class="antialiased min-h-screen flex flex-col justify-between auth-locked">
 <div id="bismillahIntro" role="status" aria-live="polite" aria-label="বিসমিল্লাহির রাহমানির রাহিম উদ্বোধনী পর্দা" onclick="handleIntroGesture(event)">
   <div class="intro-inner">
     <div class="intro-logo-frame">
@@ -980,8 +1006,8 @@ body[data-palette="white"] * {
                 <i class="fa-solid fa-moon text-sm sm:text-base"></i>
             </button>
             <span id="roleBadge" class="hidden text-[10px] sm:text-[11px] bg-gradient-to-r from-gold-400 to-amber-500 text-emerald-950 font-extrabold px-2.5 py-1 rounded-full shadow-md">অভিভাবক</span>
-            <button onclick="logout()" id="logoutBtn" class="hidden text-xs bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-xl transition shadow-lg items-center gap-1 font-semibold">
-                <i class="fa-solid fa-right-from-bracket"></i> <span data-i18n="btnLogout" class="hidden sm:inline">লগআউট</span>
+            <button onclick="showSection('appSettingsSection')" id="headerSettingsBtn" class="text-gold-300 hover:text-gold-400 p-2 rounded-full hover:bg-emerald-900/60 transition" title="সেটিংস" aria-label="সেটিংস">
+                <i class="fa-solid fa-gear text-sm sm:text-base"></i>
             </button>
         </div>
     </div>
@@ -991,7 +1017,7 @@ body[data-palette="white"] * {
 <div id="announcementBar" class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-950 text-gold-300 text-xs py-2 px-3 sm:px-4 border-b border-emerald-700/60 shadow-inner flex flex-col sm:flex-row justify-between items-center gap-2 no-print">
     <div class="flex items-center w-full min-w-0 overflow-hidden">
         <span data-i18n="badgeNotice" class="bg-gold-500 text-emerald-950 px-2.5 py-0.5 font-bold rounded text-[10px] mr-2 flex-shrink-0 shadow">ঘোষণা</span>
-        <div class="marquee-wrap">
+        <div class="marquee-wrap" aria-label="সম্পূর্ণ নোটিশ">
             <p id="liveNoticeBar" class="animate-marquee font-medium">২০২৭ শিক্ষাবর্ষে প্লে গ্রুপ হতে তৃতীয় শ্রেণি পর্যন্ত ভর্তি চলছে! আপনার সন্তানকে দ্বীনি ও আধুনিক শিক্ষায় শিক্ষিত করুন।</p>
         </div>
     </div>
@@ -1246,7 +1272,7 @@ body[data-palette="white"] * {
             <div><label data-i18n="admDobLbl" class="block font-semibold text-slate-200 mb-1">জন্ম তারিখ</label><input type="date" id="admBirthDate" class="w-full p-2.5 bg-emerald-950/80 border border-emerald-700 rounded-xl text-slate-100"></div>
             <div><label data-i18n="admClassLbl" class="block font-semibold text-slate-200 mb-1">ভর্তি হওয়ার শ্রেণি *</label>
                 <select id="admClass" required class="w-full p-2.5 bg-emerald-950/80 border border-emerald-700 rounded-xl text-slate-100">
-                    <option>প্লে</option><option>নার্সারি</option><option>১ম</option><option>২য়</option><option>৩য়</option><option>৪র্থ</option>
+                    <option>প্লে</option><option>নার্সারি</option><option>১ম</option><option>২য়</option><option>৩য়</option>
                 </select>
             </div>
             <div><label data-i18n="admPhoneLbl" class="block font-semibold text-slate-200 mb-1">মোবাইল নম্বর *</label><input type="tel" id="admPhone" required class="w-full p-2.5 bg-emerald-950/80 border border-emerald-700 rounded-xl text-slate-100"></div>
@@ -1272,6 +1298,46 @@ body[data-palette="white"] * {
             <i class="fa-solid fa-arrow-left"></i> <span data-i18n="navHome">মূল পেজ</span>
         </button>
     </div>
+
+    <!-- Authenticated account, permissions and application controls -->
+    <section id="accountSettingsPanel" class="glass-card p-5 rounded-2xl space-y-3 border border-gold-500/30">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-bold text-amber-300"><i class="fa-solid fa-user-shield mr-1"></i> অ্যাকাউন্ট ও অ্যাপ নিয়ন্ত্রণ</h3>
+            <span id="settingsRoleLabel" class="text-[11px] text-emerald-200"></span>
+        </div>
+        <div id="savedAccountsPanel" class="space-y-2">
+            <p class="text-xs text-slate-300">এই ডিভাইসে ব্যবহৃত অ্যাকাউন্ট</p>
+            <div id="savedAccountsList" class="account-switcher-list space-y-1 text-xs"></div>
+            <button type="button" onclick="switchSavedAccount()" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-users mr-1"></i> অন্য অ্যাকাউন্ট যোগ / পরিবর্তন</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <button type="button" onclick="requestNotificationPermission()" class="rounded-xl bg-emerald-700 text-white font-bold p-3"><i class="fa-solid fa-bell mr-1"></i> নোটিফিকেশন চালু করুন</button>
+            <button type="button" onclick="requestLocationPermission()" class="rounded-xl bg-sky-700 text-white font-bold p-3"><i class="fa-solid fa-location-dot mr-1"></i> প্রয়োজন হলে লোকেশন দিন</button>
+            <button type="button" onclick="openMediaPicker()" class="rounded-xl bg-indigo-700 text-white font-bold p-3"><i class="fa-solid fa-photo-film mr-1"></i> ছবি / ভিডিও নির্বাচন</button>
+            <button type="button" onclick="logout()" id="logoutBtn" class="rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold p-3"><i class="fa-solid fa-right-from-bracket mr-1"></i> লগআউট</button>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap text-xs">
+            <label class="flex items-center gap-2"><input id="soundSettingCheckbox" type="checkbox" checked onchange="setSoundEnabled(this.checked)"> বাটনের সাউন্ড চালু</label>
+            <label class="flex items-center gap-2 flex-1 min-w-[180px]">সাউন্ডের মাত্রা <input id="soundVolumeRange" type="range" min="10" max="100" step="5" value="70" oninput="setSoundVolume(this.value)" class="flex-1"></label>
+        </div>
+        <p id="permissionStatusText" class="text-[10px] text-slate-400">পারমিশন প্রয়োজন অনুযায়ী চাওয়া হবে; কোনো অনুমতি জোর করে চালু করা হবে না।</p>
+        <input id="permissionMediaPicker" type="file" accept="image/*,video/*" multiple class="hidden" onchange="handlePermissionMediaSelection(this)">
+    </section>
+
+    <section id="adminSiteContentEditor" class="hidden glass-card p-5 rounded-2xl space-y-3 border border-gold-500/30">
+        <h3 class="font-bold text-amber-300"><i class="fa-solid fa-pen-to-square mr-1"></i> ওয়েবসাইটের লেখা ও পরিচিতি সম্পাদনা</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label>মাদ্রাসার নাম<input id="siteBrandTitleInput" class="module-input mt-1" type="text"></label>
+            <label>ঠিকানা / হটলাইন<input id="siteBrandSubInput" class="module-input mt-1" type="text"></label>
+            <label class="sm:col-span-2">প্রধান শিরোনাম<input id="siteHeroTitleInput" class="module-input mt-1" type="text"></label>
+            <label class="sm:col-span-2">প্রধান বিবরণ<textarea id="siteHeroSubtitleInput" class="module-input mt-1" rows="2"></textarea></label>
+            <label>ফুটারের লেখা<input id="siteFooterTaglineInput" class="module-input mt-1" type="text"></label>
+            <label>ডিফল্ট লোগো URL<input id="siteLogoUrlInput" class="module-input mt-1" type="url" placeholder="https://..."></label>
+        </div>
+        <label class="block text-xs">অন্যান্য ইন্টারফেসের লেখা (JSON key ও value)<textarea id="siteTextOverridesInput" class="module-input mt-1" rows="5" placeholder='{"heroBadge":"নতুন শিরোনাম","navHome":"হোম"}'></textarea></label>
+        <button type="button" onclick="saveAdminSiteContent()" class="rounded-xl bg-amber-400 text-emerald-950 font-bold px-4 py-2 text-xs">লেখা সংরক্ষণ করুন</button>
+        <p class="text-[10px] text-slate-400">এখান থেকে প্রধান পরিচিতি, শিরোনাম, ফুটার ও ডিফল্ট লোগো বদলানো যাবে।</p>
+    </section>
 
     <!-- Language & Theme Customization Card -->
     <div class="glass-card p-5 rounded-2xl space-y-5 border border-gold-500/30">
@@ -1425,6 +1491,10 @@ body[data-palette="white"] * {
                 <p id="gGuardianParents" class="text-[11px] text-emerald-100">পিতা: — | মাতা: — | রক্ত: —</p>
                 <p class="text-[11px] text-emerald-200"><i class="fa-solid fa-location-dot text-gold-400 mr-1"></i>ঠিকানা: <span id="gAddress">লোড হচ্ছে...</span></p>
             </div>
+            <div class="flex flex-col gap-2 w-full sm:w-auto">
+                <label for="guardianChildSelect" class="text-[10px] text-amber-200 font-bold">সন্তান নির্বাচন করুন</label>
+                <select id="guardianChildSelect" class="guardian-child-switcher" onchange="selectGuardianChild(this.value)"><option value="">লোড হচ্ছে...</option></select>
+            </div>
             <div class="flex flex-wrap gap-2 no-print"><button onclick="enableGuardianNotifications()" class="text-xs bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-xl"><i class="fa-solid fa-bell mr-1"></i> নোটিফিকেশন ও শব্দ চালু</button><button onclick="printIdCard()" class="text-xs bg-gold-500 hover:bg-gold-400 text-emerald-950 font-bold px-3 py-1.5 rounded-xl shadow"><i class="fa-solid fa-id-card mr-1"></i> ID কার্ড</button></div>
         </div>
     </div>
@@ -1564,6 +1634,7 @@ body[data-palette="white"] * {
         <h4 class="font-bold text-amber-300">দৈনিক উপস্থিতি</h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="text-xs">শ্রেণি<select id="attendanceClass" class="module-input mt-1" onchange="loadAttendanceEditor()"></select></label><label class="text-xs">তারিখ<input id="attendanceDate" type="date" class="module-input mt-1" onchange="loadAttendanceEditor()"></label></div>
         <div id="attendanceSummary" class="text-xs text-emerald-100">শ্রেণি ও তারিখ নির্বাচন করুন।</div>
+        <p class="text-[10px] text-emerald-200">প্রতিটি শিক্ষার্থীর ডান পাশে উপস্থিত / অনুপস্থিত বাটনে চাপ দিন। একই তারিখে আবার সংরক্ষণ করলে আগের রেকর্ড আপডেট হবে।</p>
         <div id="attendanceStudentList" class="space-y-2"></div>
         <button onclick="saveDailyAttendance()" class="w-full rounded-xl bg-emerald-600 py-2.5 font-bold text-white">উপস্থিতি সংরক্ষণ ও নোটিফিকেশন পাঠান</button>
       </section>
@@ -1571,10 +1642,10 @@ body[data-palette="white"] * {
 
     <div id="aTab_overview" class="space-y-4 admin-tab">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-gold-400"><p id="admStatStudents" class="text-2xl font-bold text-gold-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-user-graduate mr-1"></i> ছাত্র</p></div>
-            <div class="glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-emerald-400"><p id="admStatTeachers" class="text-2xl font-bold text-emerald-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-chalkboard-user mr-1"></i> শিক্ষক</p></div>
-            <div class="glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-blue-400"><p id="admStatPosts" class="text-2xl font-bold text-blue-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-newspaper mr-1"></i> পোস্ট</p></div>
-            <div class="glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-red-400"><p id="admStatComplaints" class="text-2xl font-bold text-red-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-inbox mr-1"></i> অভিযোগ</p></div>
+            <button type="button" onclick="switchAdminTab('students')" aria-label="শিক্ষার্থী ব্যবস্থাপনা খুলুন" class="admin-stat-action glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-gold-400"><p id="admStatStudents" class="text-2xl font-bold text-gold-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-user-graduate mr-1"></i> ছাত্র</p></button>
+            <button type="button" onclick="switchAdminTab('teachers')" aria-label="শিক্ষক ব্যবস্থাপনা খুলুন" class="admin-stat-action glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-emerald-400"><p id="admStatTeachers" class="text-2xl font-bold text-emerald-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-chalkboard-user mr-1"></i> শিক্ষক</p></button>
+            <button type="button" onclick="switchAdminTab('posts')" aria-label="পোস্ট ব্যবস্থাপনা খুলুন" class="admin-stat-action glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-blue-400"><p id="admStatPosts" class="text-2xl font-bold text-blue-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-newspaper mr-1"></i> পোস্ট</p></button>
+            <button type="button" onclick="switchAdminTab('complaints')" aria-label="অভিযোগ ব্যবস্থাপনা খুলুন" class="admin-stat-action glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-red-400"><p id="admStatComplaints" class="text-2xl font-bold text-red-300 font-digital">০</p><p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-inbox mr-1"></i> অভিযোগ</p></button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="glass-card p-5 rounded-2xl space-y-3"><h4 class="font-bold text-sm text-amber-300"><i class="fa-solid fa-chart-pie text-gold-400 mr-1"></i> ফি স্ট্যাটাস</h4><canvas id="adminFeeChart" height="150"></canvas></div>
@@ -1628,12 +1699,21 @@ body[data-palette="white"] * {
         <div class="glass-card p-5 rounded-2xl space-y-4">
             <h4 class="font-bold text-sm text-amber-300 border-b border-emerald-700/50 pb-2 flex items-center gap-2"><i class="fa-solid fa-user-pen text-gold-400"></i> শিক্ষার্থী প্রোফাইল দ্রুত আপডেট</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div><label class="block font-semibold text-slate-200 mb-1">শিক্ষার্থী:</label><select id="targetStudentId" class="w-full p-2.5 bg-emerald-950 border border-emerald-700 rounded-xl text-white"></select></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">শিক্ষার্থী:</label><select id="targetStudentId" onchange="loadStudentEditorFields()" class="w-full p-2.5 bg-emerald-950 border border-emerald-700 rounded-xl text-white"></select></div>
                 <div><label class="block font-semibold text-slate-200 mb-1">নাম:</label><input type="text" id="setStudentNameInput" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
-                <div><label class="block font-semibold text-slate-200 mb-1">উপস্থিতি:</label><select id="setAttendance" class="w-full p-2.5 bg-emerald-950 border border-emerald-700 rounded-xl text-white"><option>উপস্থিত</option><option>অনুপস্থিত</option><option>ছুটিতে</option></select></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">বাবার নাম:</label><input type="text" id="setStudentFatherNameInput" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">মায়ের নাম:</label><input type="text" id="setStudentMotherNameInput" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">মোবাইল নম্বর:</label><input type="tel" id="setStudentPhoneInput" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">রক্তের গ্রুপ:</label><select id="setStudentBloodGroup" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"><option value="">জানা নেই</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">শ্রেণি:</label><select id="setStudentClassSelect" class="w-full p-2.5 bg-emerald-950 border border-emerald-700 rounded-xl text-white"><option value="প্লে">প্লে</option><option value="নার্সারি">নার্সারি</option><option value="১ম">প্রথম</option><option value="২য়">দ্বিতীয়</option><option value="৩য়">তৃতীয়</option></select></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">রোল নম্বর:</label><input type="text" id="setStudentRollInput" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div class="sm:col-span-2"><label class="block font-semibold text-slate-200 mb-1">ঠিকানা:</label><input type="text" id="setStudentAddressInput" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">উপস্থিতির বর্তমান অবস্থা:</label><select id="setAttendance" class="w-full p-2.5 bg-emerald-950 border border-emerald-700 rounded-xl text-white"><option>উপস্থিত</option><option>অনুপস্থিত</option><option>ছুটিতে</option></select></div>
                 <div><label class="block font-semibold text-slate-200 mb-1">ফি স্ট্যাটাস:</label><select id="setFeeStatus" class="w-full p-2.5 bg-emerald-950 border border-emerald-700 rounded-xl text-white"><option>পরিশোধিত</option><option>বাকি আছে</option></select></div>
-                <div><label class="block font-semibold text-slate-200 mb-1">বকেয়া (৳):</label><input type="number" id="setDueAmount" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
-                <div><label class="block font-semibold text-slate-200 mb-1">নতুন ছবি (গ্যালারি):</label><input type="file" id="setStudentPhotoFile" accept="image/*" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">বকেয়া (৳):</label><input type="number" id="setDueAmount" min="0" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div><label class="block font-semibold text-slate-200 mb-1">নতুন ছবি (সরাসরি গ্যালারি):</label><input type="file" id="setStudentPhotoFile" accept="image/*" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div class="sm:col-span-2"><label class="block font-semibold text-slate-200 mb-1">ছবির লিংক (URL):</label><input type="url" id="setStudentPhotoUrl" placeholder="https://..." class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div>
+                <div class="sm:col-span-2 border-t border-emerald-700/60 pt-3"><p class="font-bold text-amber-300 mb-2">অভিভাবকের লগইন তথ্য পরিবর্তন</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="block font-semibold text-slate-200 mb-1">নতুন ইউজারনেম:</label><input type="text" id="setGuardianUsername" autocomplete="off" placeholder="নতুন ইউনিক ইউজারনেম" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div><div><label class="block font-semibold text-slate-200 mb-1">নতুন পাসওয়ার্ড:</label><input type="password" id="setGuardianPassword" autocomplete="new-password" placeholder="কমপক্ষে ৬ অক্ষর" class="w-full p-2 bg-emerald-950/80 border border-emerald-700 rounded-xl text-white"></div></div><p class="text-[10px] text-slate-400 mt-1">লগইন তথ্য বদলালে নতুন ইউজারনেম ও পাসওয়ার্ড একসঙ্গে দিন। আগের লগইন ম্যাপিং সরিয়ে নতুন অ্যাকাউন্টটি শিক্ষার্থীর প্রোফাইলে যুক্ত হবে।</p></div>
             </div>
             <button onclick="updateStudentData()" class="w-full bg-gradient-to-r from-gold-400 to-amber-500 text-emerald-950 font-bold py-2.5 rounded-xl shadow transition text-xs"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> প্রোফাইল সেভ করুন</button>
         </div>
@@ -1873,6 +1953,17 @@ body[data-palette="white"] * {
         </div>
 
         <div class="glass-card p-5 rounded-2xl space-y-3">
+            <h4 class="font-bold text-sm text-amber-300 border-b border-emerald-700/50 pb-2"><i class="fa-solid fa-share-nodes text-gold-400 mr-1"></i> সোশ্যাল মিডিয়া লিংক সেটআপ</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <label>প্ল্যাটফর্ম<select id="socialPlatformSelect" class="module-input mt-1"><option value="facebook">Facebook</option><option value="youtube">YouTube</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="telegram">Telegram</option><option value="tiktok">TikTok</option></select></label>
+                <label>পেজ / প্রোফাইল লিংক<input id="socialUrlInput" type="url" placeholder="https://..." class="module-input mt-1"></label>
+            </div>
+            <button type="button" onclick="addSocialLink()" class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs"><i class="fa-solid fa-plus mr-1"></i> লিংক সংরক্ষণ ও বাটন তৈরি করুন</button>
+            <div id="adminSocialLinksList" class="space-y-2 text-xs"><p class="text-slate-400">সংরক্ষিত সোশ্যাল লিংক লোড হচ্ছে...</p></div>
+            <p class="text-[10px] text-slate-400">সংরক্ষণ করলে নিচের ফুটারে আইকনসহ ক্লিকযোগ্য বাটন দেখা যাবে।</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl space-y-3">
             <h4 class="font-bold text-sm text-amber-300 border-b border-emerald-700/50 pb-2"><i class="fa-solid fa-database text-gold-400 mr-1"></i> ডেটা ব্যাকআপ</h4>
             <button onclick="backupAllData()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i> সম্পূর্ণ ডেটা JSON ডাউনলোড</button>
         </div>
@@ -1891,6 +1982,7 @@ body[data-palette="white"] * {
             <button onclick="openActivePortalOrLogin()" data-i18n="dockLogin" class="hover:text-gold-400">লগইন</button>
             <button onclick="showSection('appSettingsSection')" data-i18n="navSettings" class="hover:text-gold-400">সেটিংস ও About</button>
         </div>
+        <div id="footerSocialLinks" class="flex flex-wrap justify-center gap-2" aria-label="সোশ্যাল মিডিয়া লিংক"></div>
         <p><span data-i18n="footerManagedBy">পরিচালনায়:</span> <strong data-i18n="brandTitle">আন-নূর ইন্টারন্যাশনাল মাদ্রাসা</strong> | <span data-i18n="footerTagline">স্মার্ট ডিজিটাল এডুকেশন সিস্টেম © ২০২৬</span></p>
         <p class="text-[10px] text-slate-500">Developed with ❤️ HM Abu Sayed Misbah</p>
     </div>
@@ -2548,7 +2640,7 @@ body[data-palette="white"] * {
         if (!file.type || !file.type.startsWith('image/')) throw new Error('ছবির ফাইল নির্বাচন করুন');
         if (file.size > 10 * 1024 * 1024) throw new Error('ছবির আকার ১০ MB-এর কম হতে হবে');
         const safeId = String(studentId || 'student').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const path = `uploads/student-photos/${safeId}_${Date.now()}.jpg`;
+        const path = `uploads/student-photos/${safeId}/${Date.now()}.jpg`;
         const blobUrl = await fileToStudentPhoto(file);
         const response = await fetch(blobUrl);
         const blob = await response.blob();
@@ -2601,6 +2693,10 @@ body[data-palette="white"] * {
     // Application State & Caches
     let currentUserRole = null;
     let currentUserId = null;
+    let currentGuardianStudentIds = [];
+    let activeNotificationRefs = [];
+    let notificationEntriesCache = [];
+    let authenticatedCommonDataReady = false;
     let adminCalendarData = {};
     let allStudentsCache = {};
     let allPostsCache = {};
@@ -2706,10 +2802,16 @@ body[data-palette="white"] * {
         });
     }
     function updateDockLoginLabel() {
-        const lbl = document.getElementById('dockLoginLabel');
-        if (!lbl) return;
         const dict = I18N[currentLang] || I18N.bn;
-        lbl.innerText = currentUserRole ? (dict.dockPanel || 'প্যানেল') : (dict.dockLogin || 'লগইন');
+        const dockLabel = document.getElementById('dockLoginLabel');
+        const panelLabel = currentUserRole ? (dict.dockPanel || 'প্যানেল') : (dict.dockLogin || 'লগইন');
+        if (dockLabel) dockLabel.innerText = panelLabel;
+        document.querySelectorAll('[data-i18n="navLogin"]').forEach(el => {
+            el.textContent = currentUserRole ? (dict.dockPanel || 'প্যানেল') : (dict.navLogin || 'লগইন করুন');
+        });
+        document.querySelectorAll('[data-i18n="dockLogin"]').forEach(el => {
+            el.textContent = panelLabel;
+        });
     }
     function handleDockClick(dockName, actionFn, changeActive = true) {
         playUniqueUiSound('tab');
@@ -2812,53 +2914,16 @@ body[data-palette="white"] * {
         }
     }
 
-    function registerOfflineAppShellWorker() {
-        if (!('serviceWorker' in navigator)) return;
-        const swCode = `
-            const CACHE_NAME = 'annoor-app-shell-v3';
-            const CORE_ASSETS = [
-                './',
-                './index.html',
-                'https://cdn.tailwindcss.com',
-                'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap',
-                'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-                'https://cdn.jsdelivr.net/npm/sweetalert2@11',
-                'https://cdn.jsdelivr.net/npm/toastify-js',
-                'https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css',
-                'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js'
-            ];
-            self.addEventListener('install', event => {
-                event.waitUntil(
-                    caches.open(CACHE_NAME).then(cache => Promise.allSettled(CORE_ASSETS.map(url => cache.add(url)))).then(() => self.skipWaiting())
-                );
-            });
-            self.addEventListener('activate', event => {
-                event.waitUntil(
-                    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())
-                );
-            });
-            self.addEventListener('fetch', event => {
-                if (event.request.method !== 'GET') return;
-                const url = new URL(event.request.url);
-                if (url.hostname.includes('firebaseio.com') || (url.hostname.includes('googleapis.com') && url.pathname.includes('identitytoolkit'))) return;
-                event.respondWith(
-                    fetch(event.request)
-                        .then(res => {
-                            if (res && (res.status === 200 || res.type === 'opaque')) {
-                                const copy = res.clone();
-                                caches.open(CACHE_NAME).then(c => c.put(event.request, copy)).catch(() => {});
-                            }
-                            return res;
-                        })
-                        .catch(() => caches.match(event.request).then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
-                );
-            });
-        `;
+    async function registerOfflineAppShellWorker() {
+        if (!('serviceWorker' in navigator) || !window.isSecureContext) return null;
         try {
-            const blob = new Blob([swCode], { type: 'application/javascript' });
-            const swUrl = URL.createObjectURL(blob);
-            navigator.serviceWorker.register(swUrl).catch(() => {});
-        } catch (_) {}
+            fcmServiceWorkerRegistration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+            await navigator.serviceWorker.ready;
+            return fcmServiceWorkerRegistration;
+        } catch (err) {
+            console.warn('Service worker registration failed:', err);
+            return null;
+        }
     }
 
     function hydrateCachedDataFirst() {
@@ -2946,17 +3011,6 @@ body[data-palette="white"] * {
             catch (err) { showToast(err.message || 'ছবি লোড হয়নি', 'error'); }
         });
 
-        if (database) {
-            listenGlobalSettings();
-            listenNotifications();
-            loadCalendarDataFromFirebase();
-            loadPublicPostsFeed();
-            loadGalleryFromFirebase();
-            listenTeachers();
-            listenEvents();
-            initNewModules();
-            loadAutomaticDinajpurNamaz();
-        }
         initBismillahIntro();
 
         // Global subtle click sound feedback for interactive buttons
@@ -2989,51 +3043,50 @@ body[data-palette="white"] * {
         }, { passive: true });
 
         if (auth) {
-            auth.onAuthStateChanged((user) => {
+            auth.onAuthStateChanged(async (user) => {
                 if (user) {
-                    if (user.email === 'hmabusayedmisbah242@gmail.com') {
-                        currentUserRole = 'admin';
-                        currentUserId = 'Admin';
-                        setupNavAfterLogin();
-                        showSection('adminDashboard');
+                    rememberSignedInAccount(user);
+                    if ((user.email || '').toLowerCase() === 'hmabusayedmisbah242@gmail.com') {
+                        currentUserRole = 'admin'; currentUserId = 'Admin';
+                        document.body.classList.remove('auth-locked');
+                        initializeAuthenticatedCommonData();
+                        setupNavAfterLogin(); showSection('adminDashboard');
                         listenStudentList();
-                        initNewModules();
-                        loadAdminDocuments();
-                        fetchComplaintsForAdmin();
+                        loadAdminDocuments(); fetchComplaintsForAdmin();
                         setTimeout(renderOverviewCharts, 150);
                     } else {
-                        currentUserRole = 'guardian';
-                        const rawPrefix = (user.email || '').split('@')[0] || '';
-                        const username = normalizeGuardianUsername(rawPrefix);
-                        const enterGuardianPortal = studentId => {
-                            currentUserId = studentId || (username.charAt(0).toUpperCase() + username.slice(1));
-                            setupNavAfterLogin();
-                            fetchStudentData(currentUserId);
-                            showSection('guardianDashboard');
-                            if ('Notification' in window && Notification.permission === 'granted') {
-                                registerGuardianFCM().then(initForegroundFCM).catch(() => {});
-                            }
-                        };
-                        if (user.displayName) enterGuardianPortal(user.displayName);
-                        else database.ref('guardianUsernames/' + username).once('value').then(mapSnap => enterGuardianPortal(mapSnap.val())).catch(() => enterGuardianPortal(null));
+                        try {
+                            if (!database) throw new Error('ডেটাবেস সংযুক্ত নেই');
+                            currentUserRole = 'guardian';
+                            await loadGuardianChildrenForUser(user);
+                            document.body.classList.remove('auth-locked');
+                            initializeAuthenticatedCommonData();
+                            setupNavAfterLogin(); showSection('guardianDashboard');
+                            if ('Notification' in window && Notification.permission === 'granted') registerGuardianFCM().then(initForegroundFCM).catch(() => {});
+                        } catch (err) {
+                            currentUserRole = null; currentUserId = null; currentGuardianStudentIds = [];
+                            document.body.classList.add('auth-locked'); showSection('loginSection');
+                            showToast(err.message || 'এই অ্যাকাউন্টের প্রবেশ অনুমোদিত নয়', 'error');
+                            await auth.signOut().catch(() => {});
+                        }
                     }
                 } else {
-                    currentUserRole = null;
-                    currentUserId = null;
-                    allStudentsCache = {};
-                    window.currentGuardianStudentData = null;
+                    currentUserRole = null; currentUserId = null; currentGuardianStudentIds = [];
+                    allStudentsCache = {}; window.currentGuardianStudentData = null;
+                    authenticatedCommonDataReady = false;
+                    activeNotificationRefs.forEach(ref => ref.off()); activeNotificationRefs = [];
+                    notificationEntriesCache = [];
                     if (guardianNotifRef) { guardianNotifRef.off(); guardianNotifRef = null; }
-                    if (database) {
-                        database.ref('students').off();
-                        database.ref('documents').off();
-                        database.ref('complaints').off();
-                    }
-                    updateDockLoginLabel();
+                    if (window.activeGuardianStudentRef) { window.activeGuardianStudentRef.off(); window.activeGuardianStudentRef = null; }
+                    if (database) ['students','teachers','documents','complaints','notifications','guardianNotifications','guardianAccounts'].forEach(path => database.ref(path).off());
+                    document.body.classList.add('auth-locked');
+                    const loginErr = document.getElementById('loginError'); if (loginErr) loginErr.classList.add('hidden');
+                    updateDockLoginLabel(); renderSavedAccounts(); showSection('loginSection');
                 }
                 finishLoading();
             });
         } else {
-            finishLoading();
+            document.body.classList.add('auth-locked'); showSection('loginSection'); finishLoading();
         }
 
         setTimeout(finishLoading, 1500);
@@ -3073,6 +3126,58 @@ body[data-palette="white"] * {
             if (val) saveOfflineSnapshot('namaz', val);
             applyNamazValues(val);
         });
+    }
+
+    const SOCIAL_PLATFORMS = {
+        facebook: { label: 'Facebook', icon: 'fa-brands fa-facebook', color: '#1877f2' },
+        youtube: { label: 'YouTube', icon: 'fa-brands fa-youtube', color: '#ff0033' },
+        whatsapp: { label: 'WhatsApp', icon: 'fa-brands fa-whatsapp', color: '#25d366' },
+        instagram: { label: 'Instagram', icon: 'fa-brands fa-instagram', color: '#e1306c' },
+        telegram: { label: 'Telegram', icon: 'fa-brands fa-telegram', color: '#229ed9' },
+        tiktok: { label: 'TikTok', icon: 'fa-brands fa-tiktok', color: '#111827' }
+    };
+
+    function renderSocialLinks(data) {
+        const footer = document.getElementById('footerSocialLinks');
+        const adminList = document.getElementById('adminSocialLinksList');
+        const entries = Object.entries(data || {}).filter(([key, item]) => SOCIAL_PLATFORMS[key] && item?.url);
+        if (footer) {
+            footer.innerHTML = entries.map(([key, item]) => {
+                const platform = SOCIAL_PLATFORMS[key];
+                return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-emerald-700 bg-emerald-900/80 hover:bg-emerald-800 text-emerald-100" aria-label="${platform.label}"><i class="${platform.icon}" style="color:${platform.color}"></i><span>${platform.label}</span></a>`;
+            }).join('');
+        }
+        if (adminList) {
+            adminList.innerHTML = entries.length ? entries.map(([key,item]) => `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-emerald-950/70 border border-emerald-700"><span class="truncate"><b class="text-amber-300">${SOCIAL_PLATFORMS[key].label}</b><small class="block text-slate-400 truncate">${escapeHtml(item.url)}</small></span><button type="button" onclick="deleteSocialLink('${key}')" class="bg-red-600 text-white rounded-lg px-2 py-1.5">মুছুন</button></div>`).join('') : '<p class="text-slate-400">এখনো কোনো সোশ্যাল লিংক যোগ করা হয়নি।</p>';
+        }
+    }
+
+    function listenSocialLinks() {
+        if (!database) return;
+        database.ref('settings/socialLinks').on('value', snap => renderSocialLinks(snap.val() || {}));
+    }
+
+    async function addSocialLink() {
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন সোশ্যাল লিংক যোগ করতে পারবেন', 'error');
+        const platform = document.getElementById('socialPlatformSelect')?.value;
+        const rawUrl = document.getElementById('socialUrlInput')?.value?.trim();
+        if (!SOCIAL_PLATFORMS[platform]) return showToast('প্ল্যাটফর্ম নির্বাচন করুন', 'warning');
+        let url;
+        try { url = new URL(rawUrl); } catch (_) { return showToast('সঠিক ওয়েব লিংক দিন', 'warning'); }
+        if (!['http:','https:'].includes(url.protocol)) return showToast('শুধু http/https লিংক ব্যবহার করুন', 'warning');
+        try {
+            await database.ref('settings/socialLinks/' + platform).set({ url: url.href, updatedAt: Date.now() });
+            const input = document.getElementById('socialUrlInput'); if (input) input.value = '';
+            pushNotification(`${SOCIAL_PLATFORMS[platform].label} লিংক আপডেট করা হয়েছে।`);
+            showToast(`${SOCIAL_PLATFORMS[platform].label} লিংক সংরক্ষিত হয়েছে`);
+        } catch (_) { showToast('সোশ্যাল লিংক সংরক্ষণ করা যায়নি', 'error'); }
+    }
+
+    async function deleteSocialLink(platform) {
+        if (!database || currentUserRole !== 'admin' || !SOCIAL_PLATFORMS[platform]) return showToast('শুধু অ্যাডমিন লিংক মুছতে পারবেন', 'error');
+        if (!await swalConfirm('লিংক মুছবেন?', `${SOCIAL_PLATFORMS[platform].label} বাটনটি ফুটার থেকে সরিয়ে দেবেন?`)) return;
+        try { await database.ref('settings/socialLinks/' + platform).remove(); pushNotification(`${SOCIAL_PLATFORMS[platform].label} লিংক সরিয়ে দেওয়া হয়েছে।`); showToast('সোশ্যাল লিংক মুছে ফেলা হয়েছে'); }
+        catch (_) { showToast('লিংক মুছতে সমস্যা হয়েছে', 'error'); }
     }
 
     function applyNamazValues(data) {
@@ -3116,8 +3221,112 @@ body[data-palette="white"] * {
         if (ic) ic.style.transform = a.classList.contains('hidden') ? 'rotate(0)' : 'rotate(180deg)';
     }
 
+    // Multi-account storage: usernames/emails only; passwords are never saved in the browser.
+    const SAVED_ACCOUNTS_KEY = 'annoor_saved_accounts_v1';
+    function getSavedAccounts() {
+        try { return JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || '[]').filter(x => x && x.email); }
+        catch (_) { return []; }
+    }
+    function rememberSignedInAccount(user) {
+        if (!user?.email) return;
+        const accounts = getSavedAccounts().filter(x => x.email.toLowerCase() !== user.email.toLowerCase());
+        accounts.unshift({ email:user.email, label:user.displayName || user.email.split('@')[0], lastUsed:Date.now() });
+        try { localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts.slice(0,8))); } catch (_) {}
+        renderSavedAccounts();
+    }
+    function renderSavedAccounts() {
+        const box = document.getElementById('savedAccountsList');
+        if (!box) return;
+        const accounts = getSavedAccounts();
+        const currentEmail = auth?.currentUser?.email?.toLowerCase() || '';
+        box.innerHTML = accounts.length ? accounts.map(a => `<div class="flex items-center justify-between gap-2 rounded-lg bg-emerald-950/70 border border-emerald-800 p-2"><span class="min-w-0 truncate">${escapeHtml(a.label || a.email)}<small class="block text-slate-400">${escapeHtml(a.email)}</small></span><span class="text-[10px] ${a.email.toLowerCase()===currentEmail?'text-emerald-300':'text-slate-400'}">${a.email.toLowerCase()===currentEmail?'সক্রিয়':'সংরক্ষিত'}</span></div>`).join('') : '<p class="text-slate-400">এখনো কোনো অ্যাকাউন্ট সংরক্ষিত নেই।</p>';
+    }
+    async function switchSavedAccount() {
+        if (!auth) return showToast('লগইন সেবা পাওয়া যাচ্ছে না', 'error');
+        const accounts = getSavedAccounts();
+        const choices = accounts.map(a => `<option value="${escapeHtml(a.email)}">${escapeHtml(a.label || a.email)} — ${escapeHtml(a.email)}</option>`).join('');
+        const pick = await Swal.fire({title:'অ্যাকাউন্ট পরিবর্তন',html:`<select id="savedAccountChoice" class="swal2-input">${choices}<option value="__new__">নতুন অ্যাকাউন্ট</option></select>`,showCancelButton:true,confirmButtonText:'পরবর্তী',cancelButtonText:'বাতিল',preConfirm:()=>document.getElementById('savedAccountChoice')?.value || '__new__'});
+        if (!pick.isConfirmed) return;
+        let email = pick.value;
+        if (email === '__new__') {
+            const ask = await Swal.fire({title:'নতুন অ্যাকাউন্ট',input:'text',inputLabel:'ইউজারনেম বা ইমেইল',showCancelButton:true,confirmButtonText:'পরবর্তী'});
+            if (!ask.isConfirmed || !ask.value) return;
+            email = String(ask.value).includes('@') ? String(ask.value).trim() : normalizeGuardianUsername(ask.value)+'@annoor.com';
+        }
+        const pw = await Swal.fire({title:'পাসওয়ার্ড দিন',input:'password',inputAttributes:{autocomplete:'current-password'},showCancelButton:true,confirmButtonText:'লগইন'});
+        if (!pw.isConfirmed || !pw.value) return;
+        try { await auth.signInWithEmailAndPassword(email, pw.value); showToast('অ্যাকাউন্ট পরিবর্তন হয়েছে'); }
+        catch (_) { showToast('এই অ্যাকাউন্টে প্রবেশ করা যায়নি; আইডি ও পাসওয়ার্ড যাচাই করুন', 'error'); }
+    }
+    function guardianIdsFromMap(value) {
+        if (!value) return [];
+        if (typeof value === 'string') return [value];
+        if (typeof value !== 'object') return [];
+        if (value.students && typeof value.students === 'object') return Object.keys(value.students).filter(k => value.students[k] !== false && value.students[k] != null);
+        return Object.keys(value).filter(k => value[k] === true || (value[k] && typeof value[k] === 'object'));
+    }
+    function renderGuardianChildSwitcher(records) {
+        const select = document.getElementById('guardianChildSelect');
+        if (!select) return;
+        select.innerHTML = records.map(({id,student}) => `<option value="${escapeHtml(id)}">${escapeHtml(student.name || id)} — ${escapeHtml(CLASS_DISPLAY_NAMES[normalizeClassName(student.className)] || student.className || '')} / রোল ${escapeHtml(student.roll || '—')}</option>`).join('');
+        select.value = currentUserId || records[0]?.id || '';
+        select.classList.toggle('hidden', records.length <= 1);
+    }
+    function selectGuardianChild(studentId) {
+        if (currentUserRole !== 'guardian' || !currentGuardianStudentIds.includes(studentId)) return;
+        currentUserId = studentId;
+        const cached = window.currentGuardianStudentData;
+        if (cached) saveOfflineSnapshot('lastGuardianStudent', cached);
+        fetchStudentData(studentId);
+        const b = document.getElementById('roleBadge');
+        if (b) b.innerText = 'অভিভাবক — ' + studentId;
+        playUniqueUiSound('tab');
+    }
+    async function loadGuardianChildrenForUser(user) {
+        const email = String(user.email || '');
+        const username = normalizeGuardianUsername(email.split('@')[0] || '');
+        const accountSnap = await database.ref('guardianAccounts/' + user.uid + '/students').once('value');
+        let ids = guardianIdsFromMap(accountSnap.val());
+        if (!ids.length && username) {
+            const mapSnap = await database.ref('guardianUsernames/' + username).once('value');
+            ids = guardianIdsFromMap(mapSnap.val());
+        }
+        if (!ids.length && user.displayName) ids = [user.displayName];
+        const records = [];
+        for (const id of [...new Set(ids)]) {
+            const snap = await database.ref('students/' + id).once('value');
+            const student = snap.val();
+            if (student && student.guardianAuthUid === user.uid) records.push({id,student});
+        }
+        if (!records.length) throw new Error('এই অ্যাকাউন্টের সঙ্গে কোনো অনুমোদিত শিক্ষার্থী যুক্ত নেই।');
+        currentGuardianStudentIds = records.map(x => x.id);
+        renderGuardianChildSwitcher(records);
+        const preferred = records.find(x => x.id === user.displayName) || records[0];
+        currentUserId = preferred.id;
+        fetchStudentData(currentUserId);
+    }
+    function initializeAuthenticatedCommonData() {
+        if (!database || authenticatedCommonDataReady) return;
+        authenticatedCommonDataReady = true;
+        listenGlobalSettings();
+        listenSocialLinks();
+        listenAdminSiteContent();
+        listenNotifications();
+        loadCalendarDataFromFirebase();
+        loadPublicPostsFeed();
+        loadGalleryFromFirebase();
+        listenTeachers();
+        listenEvents();
+        initNewModules();
+        loadAutomaticDinajpurNamaz();
+    }
+
     // Section Switcher
     function showSection(sectionId) {
+        if (!currentUserRole && sectionId !== 'loginSection') sectionId = 'loginSection';
+        if (currentUserRole === 'guardian' && !['guardianDashboard','appSettingsSection','loginSection'].includes(sectionId)) sectionId = 'guardianDashboard';
+        if (currentUserRole === 'admin' && sectionId === 'guardianDashboard') sectionId = 'adminDashboard';
+        if (currentUserRole === 'admin' && sectionId === 'adminDashboard') switchAdminTab('overview');
         startLoading();
         ['publicView', 'loginSection', 'complaintSection', 'guardianDashboard', 'adminDashboard', 'admissionSection', 'appSettingsSection'].forEach(id => {
             const el = document.getElementById(id);
@@ -3155,7 +3364,8 @@ body[data-palette="white"] * {
 
         let emailToUse = inputVal;
         if (!inputVal.includes('@')) {
-            emailToUse = normalizeGuardianUsername(inputVal) + '@annoor.com';
+            const username = normalizeGuardianUsername(inputVal);
+            emailToUse = username + '@annoor.com';
         }
 
         auth.signInWithEmailAndPassword(emailToUse, pass)
@@ -3200,72 +3410,84 @@ body[data-palette="white"] * {
     function logout() {
         if (!auth) return;
         auth.signOut().then(() => {
-            currentUserRole = null;
-            currentUserId = null;
-            allStudentsCache = {};
-            window.currentGuardianStudentData = null;
+            currentUserRole = null; currentUserId = null; currentGuardianStudentIds = [];
+            allStudentsCache = {}; window.currentGuardianStudentData = null;
+            activeNotificationRefs.forEach(ref => ref.off()); activeNotificationRefs = [];
+            notificationEntriesCache = []; authenticatedCommonDataReady = false;
             if (guardianNotifRef) { guardianNotifRef.off(); guardianNotifRef = null; }
-            if (database) {
-                database.ref('students').off();
-                database.ref('documents').off();
-                database.ref('complaints').off();
-            }
-            document.getElementById('logoutBtn').classList.add('hidden');
-            document.getElementById('roleBadge').classList.add('hidden');
-            updateDockLoginLabel();
-            showSection('publicView');
-            showToast('লগআউট সম্পন্ন');
-        });
+            if (database) ['students','teachers','documents','complaints','notifications','guardianNotifications','guardianAccounts'].forEach(path => database.ref(path).off());
+            document.body.classList.add('auth-locked');
+            const role = document.getElementById('roleBadge'); if (role) role.classList.add('hidden');
+            showSection('loginSection'); updateDockLoginLabel(); renderSavedAccounts();
+            showToast('নিরাপদে লগআউট সম্পন্ন হয়েছে');
+        }).catch(() => showToast('লগআউট করা যায়নি', 'error'));
     }
-
     function setupNavAfterLogin() {
-        const lo = document.getElementById('logoutBtn');
-        lo.classList.remove('hidden');
-        lo.style.display = 'flex';
         const b = document.getElementById('roleBadge');
-        b.classList.remove('hidden');
-        b.innerText = currentUserRole === 'admin' ? 'অ্যাডমিন' : 'অভিভাবক (' + currentUserId + ')';
-        updateDockLoginLabel();
+        if (b) { b.classList.remove('hidden'); b.innerText = currentUserRole === 'admin' ? 'অ্যাডমিন' : 'অভিভাবক — ' + currentUserId; }
+        const roleText = document.getElementById('settingsRoleLabel');
+        if (roleText) roleText.innerText = currentUserRole === 'admin' ? 'অ্যাডমিন নিয়ন্ত্রণ' : 'অভিভাবক প্যানেল';
+        const adminEditor = document.getElementById('adminSiteContentEditor');
+        if (adminEditor) adminEditor.classList.toggle('hidden', currentUserRole !== 'admin');
+        updateDockLoginLabel(); renderSavedAccounts(); updatePermissionStatus();
     }
 
-    // Notifications
+    // Role-scoped notifications: unread count only, old messages are retained.
     function toggleNotifications() {
         const d = document.getElementById('notifDropdown');
-        if (d) d.classList.toggle('hidden');
+        if (!d) return;
+        d.classList.toggle('hidden');
+        if (!d.classList.contains('hidden')) markVisibleNotificationsRead();
+    }
+    function renderNotificationItems() {
+        const list = document.getElementById('notifList');
+        const badge = document.getElementById('notifBadge');
+        if (!list || !badge) return;
+        const entries = notificationEntriesCache.sort((a,b) => (b.ts || 0) - (a.ts || 0));
+        const unread = entries.filter(x => x.read !== true).length;
+        badge.classList.toggle('hidden', unread === 0);
+        badge.innerText = toBengaliNumber(unread);
+        list.innerHTML = entries.length ? entries.map(n => `<article class="notification-item ${n.read === true ? '' : 'unread'} p-2.5 rounded-lg border border-emerald-800 bg-emerald-900/60"><div class="flex items-start justify-between gap-2"><b class="text-amber-200">${escapeHtml(n.title || 'নোটিফিকেশন')}</b><small class="text-slate-400 whitespace-nowrap">${n.ts ? escapeHtml(new Date(n.ts).toLocaleDateString('bn-BD')) : ''}</small></div><p class="mt-1 text-slate-100">${escapeHtml(n.message || n.msg || '')}</p>${n.read === true ? '<small class="text-slate-500">পড়া হয়েছে</small>' : '<small class="text-amber-300">নতুন</small>'}</article>`).join('') : '<p class="text-center py-3 text-slate-400">কোনো নোটিফিকেশন নেই</p>';
+    }
+    async function markVisibleNotificationsRead() {
+        if (!database) return;
+        const updates = {};
+        notificationEntriesCache.filter(n => n.read !== true && n.path).forEach(n => updates[n.path + '/read'] = true);
+        if (!Object.keys(updates).length) return;
+        try { await database.ref().update(updates); } catch (err) { console.warn('Mark notification read failed', err); }
+    }
+    function listenNotifications() {
+        if (!database || !currentUserRole) return;
+        activeNotificationRefs.forEach(ref => ref.off()); activeNotificationRefs = [];
+        notificationEntriesCache = [];
+        const bind = (ref, keyPrefix) => {
+            activeNotificationRefs.push(ref);
+            ref.on('value', snap => {
+                const data = snap.val() || {};
+                const prefix = keyPrefix;
+                const incoming = Object.entries(data).map(([id,n]) => ({...n, id, path:prefix + '/' + id}));
+                notificationEntriesCache = notificationEntriesCache.filter(n => !n.path.startsWith(prefix + '/')).concat(incoming);
+                renderNotificationItems();
+            });
+        };
+        if (currentUserRole === 'admin') bind(database.ref('notifications'), 'notifications');
+        else currentGuardianStudentIds.forEach(id => bind(database.ref('guardianNotifications/' + id), 'guardianNotifications/' + id));
+    }
+    function pushStudentNotification(studentId, title, message) {
+        if (!database || currentUserRole !== 'admin' || !studentId) return;
+        const key = database.ref('guardianNotifications/' + studentId).push().key;
+        return database.ref('guardianNotifications/' + studentId + '/' + key).set({title:String(title || 'মাদ্রাসার আপডেট'),message:String(message || ''),ts:Date.now(),read:false});
     }
     function pushNotification(msg) {
         if (!database || currentUserRole !== 'admin') return;
         const ts = Date.now(), updates = {};
-        updates[`notifications/${database.ref('notifications').push().key}`] = { msg, ts };
+        const text = String(msg || 'নতুন তথ্য প্রকাশিত হয়েছে');
+        updates[`notifications/${database.ref('notifications').push().key}`] = { title:'মাদ্রাসার নতুন আপডেট', msg:text, message:text, ts, read:false };
         Object.keys(allStudentsCache || {}).forEach(id => {
             const key = database.ref(`guardianNotifications/${id}`).push().key;
-            updates[`guardianNotifications/${id}/${key}`] = {
-                title: 'মাদ্রাসার নতুন আপডেট',
-                message: String(msg || 'নতুন তথ্য প্রকাশিত হয়েছে'),
-                ts,
-                read: false
-            };
+            updates[`guardianNotifications/${id}/${key}`] = { title:'মাদ্রাসার নতুন আপডেট', message:text, ts, read:false };
         });
-        database.ref().update(updates).catch(() => {});
-    }
-    function listenNotifications() {
-        database.ref('notifications').limitToLast(10).on('value', snaps => {
-            const list = document.getElementById('notifList');
-            if (!list) return;
-            const data = snaps.val() || {};
-            const entries = Object.values(data).reverse();
-            const badge = document.getElementById('notifBadge');
-            if (entries.length === 0) {
-                list.innerHTML = '<p class="text-center py-2 text-slate-500">কোনো নোটিফিকেশন নেই</p>';
-                if (badge) badge.classList.add('hidden');
-                return;
-            }
-            if (badge) {
-                badge.classList.remove('hidden');
-                badge.innerText = toBengaliNumber(entries.length);
-            }
-            list.innerHTML = entries.map(n => `<div class="p-2 bg-emerald-900/60 rounded-lg border border-emerald-800">${escapeHtml(n.msg)}</div>`).join('');
-        });
+        database.ref().update(updates).catch(err => showToast('নোটিফিকেশন পাঠানো যায়নি: ' + (err.message || ''), 'error'));
     }
 
     // Calendar
@@ -3372,6 +3594,7 @@ body[data-palette="white"] * {
         database.ref('calendarStatus').update(updates)
             .then(() => {
                 showToast('ক্যালেন্ডার সবার জন্য আপডেট হয়েছে');
+                pushNotification(`${date} তারিখের ক্যালেন্ডার আপডেট হয়েছে।`);
                 updateAdminCalendarEditor();
             })
             .catch(() => showToast('ক্যালেন্ডার আপডেট করা যায়নি', 'error'));
@@ -3405,29 +3628,27 @@ body[data-palette="white"] * {
                 if (entries.length === 0) {
                     listContainer.innerHTML = '<p class="text-slate-400 text-center py-2">কোনো ছাত্রের ডাটা নেই।</p>';
                 } else {
-                    const classOrder = ['প্লে','নার্সারি','১ম','২য়','৩য়'];
-                    const classNames = {'প্রথম':'১ম','প্রথম শ্রেণি':'১ম','দ্বিতীয়':'২য়','দ্বিতীয় শ্রেণি':'২য়','তৃতীয়':'৩য়','তৃতীয় শ্রেণি':'৩য়','প্লে গ্রুপ':'প্লে'};
-                    const grouped = {};
+                    const classOrder = DEFAULT_CLASS_LIST.slice();
+                    const grouped = Object.fromEntries(classOrder.map(c => [c, []]));
+                    const unclassified = [];
                     entries.forEach(entry => {
-                        const raw = String(entry[1].className || '১ম').trim();
-                        const cls = classNames[raw] || raw;
-                        (grouped[cls] ||= []).push(entry);
+                        const cls = normalizeClassName(entry[1].className || '১ম');
+                        if (grouped[cls]) grouped[cls].push(entry);
+                        else unclassified.push(entry);
                     });
-                    let serialBase = 0;
-                    [...classOrder.filter(c => grouped[c]), ...Object.keys(grouped).filter(c => !classOrder.includes(c))].forEach(cls => {
+                    classOrder.forEach(cls => {
                         const section = document.createElement('section');
                         section.className = 'rounded-xl border border-gold-500/30 overflow-hidden mb-3';
-                        section.innerHTML = `<div class="flex items-center justify-between px-3 py-2 bg-emerald-900/90 border-b border-gold-500/20"><h5 class="font-bold text-amber-300">${escapeHtml(cls)} শ্রেণি</h5><span class="text-[10px] text-emerald-100">${toBengaliNumber(grouped[cls].length)} জন শিক্ষার্থী</span></div><div class="class-student-rows p-2 space-y-2 bg-black/10"></div>`;
+                        if (!grouped[cls].length) return;
+                        section.innerHTML = `<div class="flex items-center justify-between px-3 py-2 bg-emerald-900/90 border-b border-gold-500/20"><h5 class="font-bold text-amber-300">${escapeHtml(CLASS_DISPLAY_NAMES[cls] || cls)} শ্রেণি</h5><span class="text-[10px] text-emerald-100">${toBengaliNumber(grouped[cls].length)} জন শিক্ষার্থী</span></div><div class="class-student-rows p-2 space-y-2 bg-black/10"></div>`;
                         const rows = section.querySelector('.class-student-rows');
-                        grouped[cls].forEach(([key, s]) => {
-                            const index = serialBase++;
-                            const serial = index + 1;
+                        grouped[cls].sort((a,b) => rollSortValue(a[1].roll) - rollSortValue(b[1].roll));
+                        grouped[cls].forEach(([key, s], classIndex) => {
+                            const serial = s.roll || toBengaliNumber(classIndex + 1);
                             const isPublic = Boolean(s.isPublic);
                             const classText = s.classDetails || [s.className, s.roll ? `রোল: ${s.roll}` : ''].filter(Boolean).join(' | ');
                             const bloodText = s.bloodGroup ? s.bloodGroup : 'উল্লেখ নেই';
-                            const avatarHtml = s.photo
-                                ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(s.name || key)}" class="w-14 h-14 rounded-xl border border-gold-400 object-cover flex-shrink-0" onerror="this.style.display='none'">`
-                                : `<div class="w-14 h-14 rounded-xl border border-gold-400/50 bg-emerald-900 flex items-center justify-center text-gold-300 text-lg font-bold flex-shrink-0">${serial}</div>`;
+                            const avatarHtml = `<img src="${escapeHtml(s.photo || getDefaultMadrasaLogo())}" alt="${escapeHtml(s.name || key)}" class="w-14 h-14 rounded-xl border border-gold-400 object-cover flex-shrink-0" onerror="this.onerror=null;this.src='1000053910.jpg'">`;
 
                             const item = document.createElement('div');
                             item.className = 'student-item p-3 bg-emerald-950/85 border border-emerald-700/70 rounded-2xl space-y-2 shadow';
@@ -3467,20 +3688,26 @@ body[data-palette="white"] * {
                         });
                         listContainer.appendChild(section);
                     });
+                    if (unclassified.length) {
+                        const note = document.createElement('p');
+                        note.className = 'text-[10px] text-amber-300 p-2';
+                        note.textContent = `${toBengaliNumber(unclassified.length)} জন শিক্ষার্থীর শ্রেণির নাম নির্ধারিত পাঁচ শ্রেণির সঙ্গে মেলেনি; প্রোফাইল থেকে শ্রেণি ঠিক করুন।`;
+                        listContainer.prepend(note);
+                    }
                 }
             }
 
-            renderPublicStudents(entries);
+            renderPublicStudents(sortStudentEntries(entries));
 
             ['targetStudentId', 'resStudentSelect', 'feeStudentSelect'].forEach(id => {
                 const sel = document.getElementById(id);
                 if (!sel) return;
                 const cur = sel.value;
                 sel.innerHTML = '';
-                keys.forEach(k => {
+                sortStudentEntries(entries).forEach(([k, student]) => {
                     const o = document.createElement('option');
                     o.value = k;
-                    o.innerText = `${k} - ${data[k].name || ''}`;
+                    o.innerText = `${k} - ${student.name || ''} (${CLASS_DISPLAY_NAMES[normalizeClassName(student.className)] || normalizeClassName(student.className)} / রোল ${student.roll || '—'})`;
                     sel.appendChild(o);
                 });
                 if (cur && keys.includes(cur)) sel.value = cur;
@@ -3492,6 +3719,7 @@ body[data-palette="white"] * {
             renderAdminDueList();
             renderRecentResultsFromCache();
             renderRecentFeesFromCache();
+            if (document.getElementById('targetStudentId')?.value) loadStudentEditorFields();
             filterStudents();
         });
     }
@@ -3511,7 +3739,7 @@ body[data-palette="white"] * {
             const classText = s.classDetails || [s.className, s.roll ? `রোল: ${s.roll}` : ''].filter(Boolean).join(' | ');
             return `
                 <div class="p-3.5 bg-emerald-950/75 border border-gold-500/25 rounded-2xl flex items-start gap-3 stat-card">
-                    ${s.photo ? `<img src="${escapeHtml(s.photo)}" alt="${escapeHtml(s.name || key)}" class="w-12 h-12 rounded-xl border border-gold-400 object-cover flex-shrink-0" onerror="this.style.display='none'">` : `<div class="w-12 h-12 rounded-xl bg-emerald-900 border border-gold-400/40 flex items-center justify-center text-gold-300 font-bold flex-shrink-0">#${toBengaliNumber(idx + 1)}</div>`}
+                    <img src="${escapeHtml(s.photo || getDefaultMadrasaLogo())}" alt="${escapeHtml(s.name || key)}" class="w-12 h-12 rounded-xl border border-gold-400 object-cover flex-shrink-0" onerror="this.onerror=null;this.src='1000053910.jpg'">
                     <div class="space-y-0.5 min-w-0">
                         <p class="font-bold text-amber-300 truncate">${escapeHtml(s.name || key)}</p>
                         <p class="text-[11px] text-emerald-200">${escapeHtml(classText || '—')}</p>
@@ -3527,7 +3755,7 @@ body[data-palette="white"] * {
     function toggleStudentVisibility(sid, nextPublic) {
         if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন এই কাজ করতে পারবেন', 'error');
         database.ref('students/' + sid).update({ isPublic: Boolean(nextPublic) })
-            .then(() => showToast(nextPublic ? `${sid} পাবলিক করা হয়েছে` : `${sid} হাইড করা হয়েছে`))
+            .then(() => { showToast(nextPublic ? `${sid} পাবলিক করা হয়েছে` : `${sid} হাইড করা হয়েছে`); pushStudentNotification(sid, 'প্রোফাইল দৃশ্যমানতা আপডেট', 'আপনার সন্তানের প্রোফাইলের প্রদর্শন সেটিং পরিবর্তন করা হয়েছে।'); })
             .catch(() => showToast('আপডেট করা যায়নি', 'error'));
     }
 
@@ -3538,7 +3766,7 @@ body[data-palette="white"] * {
         const fatherName = document.getElementById('addStudentFatherName').value.trim();
         const motherName = document.getElementById('addStudentMotherName').value.trim();
         const bloodGroup = document.getElementById('addStudentBloodGroup').value.trim();
-        const className = document.getElementById('addStudentClass').value.trim();
+        const className = normalizeClassName(document.getElementById('addStudentClass').value.trim());
         const roll = document.getElementById('addStudentRoll').value.trim();
         const addr = document.getElementById('addStudentAddress').value.trim();
         const phone = document.getElementById('addStudentPhone').value.trim();
@@ -3557,22 +3785,29 @@ body[data-palette="white"] * {
             const existingStudent = await database.ref('students/' + id).once('value');
             if (existingStudent.exists()) throw new Error('এই শিক্ষার্থী আইডি আগে থেকেই আছে');
             const usernameSnap = await database.ref('guardianUsernames/' + username).once('value');
-            if (usernameSnap.exists()) throw new Error('এই ইউজারনেম আগে থেকেই ব্যবহৃত হয়েছে');
+            const existingMap = usernameSnap.val();
             const uploadedPhoto = await uploadStudentPhoto(photoFile, id);
             secondaryAuth = getGuardianProvisionAuth();
-            const credential = await secondaryAuth.createUserWithEmailAndPassword(username + '@annoor.com', password);
-            await credential.user.updateProfile({ displayName: id });
+            let guardianCredential;
+            if (usernameSnap.exists()) {
+                // Existing username + its password links a sibling to the same guardian Auth UID.
+                guardianCredential = await secondaryAuth.signInWithEmailAndPassword(username + '@annoor.com', password);
+            } else {
+                guardianCredential = await secondaryAuth.createUserWithEmailAndPassword(username + '@annoor.com', password);
+            }
+            const guardianUid = guardianCredential.user.uid;
+            const oldIds = guardianIdsFromMap(existingMap);
+            const newMap = { uid:guardianUid, students:Object.fromEntries([...new Set([...oldIds,id])].map(childId=>[childId,true])) };
             const studentData = {
                 name, fatherName: fatherName || '', motherName: motherName || '',
                 bloodGroup: bloodGroup || '', className: className || '১ম', roll: roll || '',
                 classDetails, address: addr || 'দিনাজপুর', phone: phone || '',
-                photo: uploadedPhoto.photo || '', photoPath: uploadedPhoto.photoPath || '', guardianUsername: username, guardianAuthUid: credential.user.uid,
+                photo: uploadedPhoto.photo || '', photoPath: uploadedPhoto.photoPath || '', guardianUsername: username, guardianAuthEmail: username + '@annoor.com', guardianAuthUid: guardianUid,
                 isPublic, attendance: 'উপস্থিত', feeStatus: 'পরিশোধিত', dueAmount: 0
             };
-            await database.ref().update({
-                ['students/' + id]: studentData,
-                ['guardianUsernames/' + username]: id
-            });
+            const addUpdates = { ['students/' + id]: studentData, ['guardianUsernames/' + username]: newMap, [`guardianAccounts/${guardianUid}/students/${id}`]: true };
+            oldIds.forEach(childId=>addUpdates[`guardianAccounts/${guardianUid}/students/${childId}`]=true);
+            await database.ref().update(addUpdates);
             await secondaryAuth.signOut();
             playUniqueUiSound('success');
             showToast('নতুন ছাত্র ও অভিভাবক লগইন সফলভাবে তৈরি হয়েছে ✅');
@@ -3594,34 +3829,136 @@ body[data-palette="white"] * {
             database.ref('students/' + sid).remove().then(() => {
                 playUniqueUiSound('delete');
                 showToast('ছাত্র মুছে ফেলা হয়েছে');
+                pushNotification(`শিক্ষার্থী রেকর্ড মুছে ফেলা হয়েছে: ${sid}`);
             });
         }
     }
 
-    function updateStudentData() {
+    function loadStudentEditorFields() {
+        if (currentUserRole !== 'admin') return;
+        const tid = document.getElementById('targetStudentId')?.value;
+        const s = allStudentsCache[tid];
+        if (!s) return;
+        const set = (id, value) => { const el = document.getElementById(id); if (el) el.value = value ?? ''; };
+        set('setStudentNameInput', s.name);
+        set('setStudentFatherNameInput', s.fatherName);
+        set('setStudentMotherNameInput', s.motherName);
+        set('setStudentPhoneInput', s.phone);
+        set('setStudentBloodGroup', s.bloodGroup);
+        set('setStudentClassSelect', normalizeClassName(s.className));
+        set('setStudentRollInput', s.roll);
+        set('setStudentAddressInput', s.address);
+        set('setAttendance', s.attendance || 'উপস্থিত');
+        set('setFeeStatus', s.feeStatus || 'পরিশোধিত');
+        set('setDueAmount', Number(s.dueAmount || 0));
+        set('setStudentPhotoUrl', s.photo || '');
+        set('setGuardianUsername', s.guardianUsername || '');
+        set('setGuardianPassword', '');
+        const file = document.getElementById('setStudentPhotoFile'); if (file) file.value = '';
+    }
+
+    async function updateStudentData() {
         if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন প্রোফাইল আপডেট করতে পারবেন', 'error');
-        const tid = document.getElementById('targetStudentId').value;
+        const tid = document.getElementById('targetStudentId')?.value;
         if (!tid) return showToast('শিক্ষার্থী নির্বাচন করুন', 'warning');
+        const current = allStudentsCache[tid] || {};
+        const get = id => document.getElementById(id)?.value?.trim() || '';
+        const name = get('setStudentNameInput');
+        const className = normalizeClassName(get('setStudentClassSelect'));
+        const roll = get('setStudentRollInput');
+        if (!name) return showToast('শিক্ষার্থীর নাম খালি রাখা যাবে না', 'warning');
+        if (!DEFAULT_CLASS_LIST.includes(className)) return showToast('শ্রেণি শুধু প্লে, নার্সারি, প্রথম, দ্বিতীয় বা তৃতীয় হতে পারবে', 'warning');
+        const dueRaw = get('setDueAmount');
+        const due = dueRaw === '' ? Number(current.dueAmount || 0) : Number(dueRaw);
+        if (!Number.isFinite(due) || due < 0) return showToast('বকেয়ার পরিমাণ শূন্য বা তার বেশি দিন', 'warning');
+
         const obj = {
-            attendance: document.getElementById('setAttendance').value,
-            feeStatus: document.getElementById('setFeeStatus').value,
+            ...current,
+            name,
+            fatherName: get('setStudentFatherNameInput'),
+            motherName: get('setStudentMotherNameInput'),
+            phone: get('setStudentPhoneInput'),
+            bloodGroup: get('setStudentBloodGroup'),
+            className,
+            roll,
+            classDetails: `শ্রেণি: ${CLASS_DISPLAY_NAMES[className] || className}${roll ? ' | রোল: ' + roll : ''}`,
+            address: get('setStudentAddressInput'),
+            attendance: get('setAttendance') || current.attendance || 'উপস্থিত',
+            feeStatus: due > 0 ? 'বাকি আছে' : (get('setFeeStatus') || 'পরিশোধিত'),
+            dueAmount: due,
+            updatedAt: Date.now()
         };
-        const n = document.getElementById('setStudentNameInput').value.trim(); if (n) obj.name = n;
-        const d = document.getElementById('setDueAmount').value;
-        if (d !== '') {
-            const due = Number(d);
-            if (!Number.isFinite(due) || due < 0) return showToast('বকেয়ার পরিমাণ শূন্য বা তার বেশি দিন', 'warning');
-            obj.dueAmount = due;
-        }
+
+        const urlValue = get('setStudentPhotoUrl');
         const photoFile = document.getElementById('setStudentPhotoFile')?.files?.[0];
-        const saveUpdate = async () => {
-            if (photoFile) { const uploaded = await uploadStudentPhoto(photoFile, tid); obj.photo = uploaded.photo; obj.photoPath = uploaded.photoPath; }
-            await database.ref('students/' + tid).update(obj);
-            const input = document.getElementById('setStudentPhotoFile'); if (input) input.value = '';
+
+        const newUsername = normalizeGuardianUsername(get('setGuardianUsername'));
+        const newPassword = get('setGuardianPassword');
+        const currentUsername = String(current.guardianUsername || '').toLowerCase();
+        const wantsCredentialChange = Boolean(newPassword || (newUsername && newUsername !== currentUsername));
+        let secondaryAuth = null;
+        let newCredential = null;
+        let createdNewGuardianAuthUser = false;
+        let studentUpdateCommitted = false;
+        const updates = { ['students/' + tid]: obj };
+        try {
+            startLoading();
+            if (photoFile) {
+                const uploaded = await uploadStudentPhoto(photoFile, tid);
+                obj.photo = uploaded.photo;
+                obj.photoPath = uploaded.photoPath;
+            } else if (urlValue) {
+                let parsed;
+                try { parsed = new URL(urlValue); } catch (_) { throw new Error('সঠিক ছবির URL দিন'); }
+                if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('ছবির লিংক http বা https হতে হবে');
+                obj.photo = parsed.href;
+                obj.photoPath = '';
+            }
+            if (wantsCredentialChange) {
+                if (!newUsername || !/^[a-z0-9_-]{3,30}$/.test(newUsername)) throw new Error('ইউজারনেম ৩-৩০ অক্ষর; ইংরেজি অক্ষর, সংখ্যা, _ - ব্যবহার করুন।');
+                if (newPassword && newPassword.length < 6) throw new Error('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
+                if (newUsername === currentUsername && newPassword) {
+                    if (!firebase.functions) throw new Error('Firebase Functions SDK লোড হয়নি');
+                    await firebase.functions().httpsCallable('adminUpdateGuardianPassword')({uid:current.guardianAuthUid,password:newPassword});
+                    showToast('অভিভাবকের পাসওয়ার্ড নিরাপদভাবে পরিবর্তন হয়েছে');
+                } else if (newUsername !== currentUsername) {
+                    if (newPassword.length < 6) throw new Error('নতুন ইউজারনেম যুক্ত করতে সংশ্লিষ্ট অ্যাকাউন্টের পাসওয়ার্ড দিন (কমপক্ষে ৬ অক্ষর)।');
+                    const existingMapSnap = await database.ref('guardianUsernames/' + newUsername).once('value');
+                    secondaryAuth = getGuardianProvisionAuth();
+                    let cred;
+                    if (existingMapSnap.exists()) cred = await secondaryAuth.signInWithEmailAndPassword(newUsername + '@annoor.com', newPassword);
+                    else {
+                        cred = await secondaryAuth.createUserWithEmailAndPassword(newUsername + '@annoor.com', newPassword);
+                        createdNewGuardianAuthUser = true;
+                    }
+                    const nextUid = cred.user.uid;
+                    const ids = guardianIdsFromMap(existingMapSnap.val());
+                    const nextMap = {uid:nextUid,students:Object.fromEntries([...new Set([...ids,tid])].map(x=>[x,true]))};
+                    obj.guardianUsername = newUsername; obj.guardianAuthEmail = newUsername + '@annoor.com'; obj.guardianAuthUid = nextUid;
+                    updates['students/' + tid] = obj;
+                    updates['guardianUsernames/' + newUsername] = nextMap;
+                    updates[`guardianAccounts/${nextUid}/students/${tid}`] = true;
+                    ids.forEach(childId=>updates[`guardianAccounts/${nextUid}/students/${childId}`]=true);
+                    if (current.guardianAuthUid && current.guardianAuthUid !== nextUid) updates[`guardianAccounts/${current.guardianAuthUid}/students/${tid}`] = null;
+                }
+            }
+            await database.ref().update(updates);
+            studentUpdateCommitted = true;
+            if (secondaryAuth && secondaryAuth.currentUser) await secondaryAuth.signOut();
+            const file = document.getElementById('setStudentPhotoFile'); if (file) file.value = '';
+            setTimeout(loadStudentEditorFields, 250);
             playUniqueUiSound('success');
-            showToast(tid + ' আপডেট সম্পন্ন');
-        };
-        saveUpdate().catch(err => showToast(err.message || 'ছবি সেভ করা যায়নি', 'error'));
+            showToast(tid + ' — শিক্ষার্থীর প্রোফাইল আপডেট হয়েছে ✅');
+            pushStudentNotification(tid, 'শিক্ষার্থীর তথ্য আপডেট', `${obj.name || tid}-এর প্রোফাইলের তথ্য আপডেট করা হয়েছে।`);
+        } catch (err) {
+            if (secondaryAuth && secondaryAuth.currentUser) {
+                if (createdNewGuardianAuthUser && !studentUpdateCommitted) {
+                    try { await secondaryAuth.currentUser.delete(); } catch (_) {}
+                }
+                try { await secondaryAuth.signOut(); } catch (_) {}
+            }
+            showToast(err.message || 'প্রোফাইল আপডেট করা যায়নি', 'error');
+        } finally { finishLoading(); }
     }
 
     // Student ID Card Preview & Print
@@ -3632,7 +3969,7 @@ body[data-palette="white"] * {
             <div style="width:350px;min-height:220px;background:linear-gradient(135deg,#064e3b,#022c22);color:#fff;border-radius:16px;border:2px solid #fbbf24;padding:14px 16px;box-sizing:border-box;margin:0 auto;font-family:'Hind Siliguri',sans-serif;position:relative;">
                 <div style="font-size:11px;color:#fbbf24;text-align:center;border-bottom:1px solid rgba(251,191,36,0.5);padding-bottom:6px;margin-bottom:10px;font-weight:bold;">আন-নূর ইন্টারন্যাশনাল মাদ্রাসা</div>
                 <div style="display:flex;gap:10px;align-items:center;">
-                    ${s.photo ? `<img src="${escapeHtml(s.photo)}" style="width:62px;height:62px;border-radius:10px;border:2px solid #fbbf24;object-fit:cover;flex-shrink:0;">` : `<div style="width:62px;height:62px;border-radius:10px;border:2px solid #fbbf24;background:#065f46;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">👤</div>`}
+                    <img src="${escapeHtml(s.photo || getDefaultMadrasaLogo())}" style="width:62px;height:62px;border-radius:10px;border:2px solid #fbbf24;object-fit:cover;flex-shrink:0;" onerror="this.onerror=null;this.src='1000053910.jpg';">
                     <div style="flex:1;line-height:1.45;">
                         <div style="font-size:15px;font-weight:bold;color:#fde047;">${escapeHtml(s.name || studentId)}</div>
                         <div style="font-size:10px;color:#d1fae5;">${escapeHtml(classInfo || '')}</div>
@@ -3685,7 +4022,7 @@ body[data-palette="white"] * {
 
     // Teachers
     function addNewTeacher() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন শিক্ষক যোগ করতে পারবেন', 'error');
         const name = document.getElementById('teacherName').value.trim();
         if (!name) return showToast('শিক্ষকের নাম দিন', 'warning');
         database.ref('teachers').push({
@@ -3701,6 +4038,7 @@ body[data-palette="white"] * {
         });
     }
     function listenTeachers() {
+        if (!database || currentUserRole !== 'admin') return;
         database.ref('teachers').on('value', snap => {
             const data = snap.val() || {};
             const count = Object.keys(data).length;
@@ -3721,13 +4059,17 @@ body[data-palette="white"] * {
         });
     }
     async function deleteTeacher(id) {
-        if (!database) return;
-        if (await swalConfirm('ডিলিট?', 'শিক্ষককে মুছে ফেলবেন?')) database.ref('teachers/' + id).remove();
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন শিক্ষক মুছতে পারবেন', 'error');
+        if (await swalConfirm('ডিলিট?', 'শিক্ষককে মুছে ফেলবেন?')) {
+            await database.ref('teachers/' + id).remove();
+            pushNotification('একজন শিক্ষকের তথ্য তালিকা থেকে সরানো হয়েছে।');
+            showToast('শিক্ষকের তথ্য মুছে ফেলা হয়েছে');
+        }
     }
 
     // Results
     function saveExamResult() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন রেজাল্ট সংরক্ষণ করতে পারবেন', 'error');
         const sid = document.getElementById('resStudentSelect').value;
         const exam = document.getElementById('resExamType').value;
         const sub = document.getElementById('resSubject').value.trim();
@@ -3740,6 +4082,7 @@ body[data-palette="white"] * {
         }).then(() => {
             playUniqueUiSound('success');
             showToast('রেজাল্ট সেভ হয়েছে');
+            pushStudentNotification(sid, 'নতুন রেজাল্ট প্রকাশ', `${sub} বিষয়ে ${grade} ফলাফল প্রকাশ করা হয়েছে।`);
             ['resSubject', 'resGrade', 'resTotal', 'resDate'].forEach(x => { const e = document.getElementById(x); if (e) e.value = ''; });
         });
     }
@@ -3765,13 +4108,17 @@ body[data-palette="white"] * {
         });
     }
     async function deleteResult(sid, rid) {
-        if (!database) return;
-        if (await swalConfirm('মুছবেন?', 'রেজাল্ট এন্ট্রি?')) database.ref(`students/${sid}/results/${rid}`).remove();
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন রেজাল্ট মুছতে পারবেন', 'error');
+        if (await swalConfirm('মুছবেন?', 'রেজাল্ট এন্ট্রি?')) {
+            await database.ref(`students/${sid}/results/${rid}`).remove();
+            pushStudentNotification(sid, 'রেজাল্ট সংশোধন', 'একটি রেজাল্ট এন্ট্রি প্রশাসন থেকে সরানো হয়েছে।');
+            showToast('রেজাল্ট মুছে ফেলা হয়েছে');
+        }
     }
 
     // Fees
     function collectFee() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন ফি সংরক্ষণ করতে পারবেন', 'error');
         const sid = document.getElementById('feeStudentSelect').value;
         const amt = +document.getElementById('feeAmount').value;
         const month = document.getElementById('feeMonth').value;
@@ -3785,7 +4132,7 @@ body[data-palette="white"] * {
             playUniqueUiSound('success');
             showToast('ফি কালেক্ট সম্পন্ন');
             const amtEl = document.getElementById('feeAmount'); if (amtEl) amtEl.value = '';
-            pushNotification(`ফি জমা: ${sid} - ${amt}৳`);
+            pushStudentNotification(sid, 'ফি জমার আপডেট', `${month} মাসের ${amt} টাকা ফি জমা হয়েছে।`);
         });
     }
     function renderRecentFeesFromCache() {
@@ -3864,6 +4211,7 @@ body[data-palette="white"] * {
         });
     }
     function replyComplaint(id) {
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন অভিযোগের উত্তর দিতে পারবেন', 'error');
         const inp = document.getElementById('reply_' + id);
         if (!inp || !inp.value.trim()) return;
         database.ref('complaints/' + id).update({ reply: inp.value.trim(), status: 'resolved' })
@@ -3873,7 +4221,7 @@ body[data-palette="white"] * {
             });
     }
     async function deleteComplaint(id) {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন অভিযোগ মুছতে পারবেন', 'error');
         if (await swalConfirm('ডিলিট?', 'অভিযোগ মুছে ফেলবেন?')) database.ref('complaints/' + id).remove();
     }
 
@@ -4014,8 +4362,12 @@ body[data-palette="white"] * {
     }
 
     async function deleteAdminPost(postId) {
-        if (!database) return;
-        if (await swalConfirm('ডিলিট?', 'পোস্টটি মুছে ফেলবেন?')) database.ref('posts/' + postId).remove();
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন পোস্ট মুছতে পারবেন', 'error');
+        if (await swalConfirm('ডিলিট?', 'পোস্টটি মুছে ফেলবেন?')) {
+            await database.ref('posts/' + postId).remove();
+            pushNotification('একটি পুরোনো পোস্ট সরানো হয়েছে।');
+            showToast('পোস্ট মুছে ফেলা হয়েছে');
+        }
     }
 
     function likePost(postId) {
@@ -4123,6 +4475,7 @@ body[data-palette="white"] * {
             input.value = '';
             playUniqueUiSound('success');
             showToast('ফাইল আপলোড সম্পন্ন ✅');
+            pushNotification('মাদ্রাসার গ্যালারি / ডকুমেন্টে নতুন ফাইল যুক্ত হয়েছে।');
         } catch (err) {
             showToast(err.message || 'ফাইল আপলোড হয়নি', 'error');
         } finally { finishLoading(); }
@@ -4140,28 +4493,30 @@ body[data-palette="white"] * {
     }
 
     async function deleteDocumentItem(id) {
-        if (!database || currentUserRole !== 'admin') return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন ডকুমেন্ট মুছতে পারবেন', 'error');
         if (!await swalConfirm('ডিলিট?', 'এই ডকুমেন্টটি মুছে ফেলবেন?')) return;
         const snap = await database.ref('documents/' + id).once('value');
         const item = snap.val();
         if (storage && item && item.path) { try { await storage.ref(item.path).delete(); } catch (_) {} }
         await database.ref('documents/' + id).remove();
+        pushNotification('মাদ্রাসার ডকুমেন্ট তালিকা থেকে একটি ফাইল সরানো হয়েছে।');
         showToast('ডকুমেন্ট মুছে ফেলা হয়েছে');
     }
 
     async function deleteGalleryItem(id) {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন গ্যালারি মুছতে পারবেন', 'error');
         if (await swalConfirm('ডিলিট?', 'গ্যালারি থেকে মুছবেন?')) {
             const snap = await database.ref('gallery/' + id).once('value');
             const item = snap.val();
             if (storage && item && item.path) { try { await storage.ref(item.path).delete(); } catch (_) {} }
-            database.ref('gallery/' + id).remove();
+            await database.ref('gallery/' + id).remove();
+            pushNotification('মাদ্রাসার গ্যালারি থেকে একটি ছবি বা ভিডিও সরানো হয়েছে।');
         }
     }
 
     // Notice Bar & Events
     function updateNoticeBar() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন নোটিশ বদলাতে পারবেন', 'error');
         const val = document.getElementById('adminNoticeInput').value.trim();
         if (!val) return showToast('ঘোষণা লিখুন', 'warning');
         database.ref('settings/notice').set(val).then(() => {
@@ -4173,7 +4528,7 @@ body[data-palette="white"] * {
     }
 
     function addEvent() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন ইভেন্ট যোগ করতে পারবেন', 'error');
         const title = document.getElementById('eventTitle').value.trim();
         const date = document.getElementById('eventDate').value;
         if (!title || !date) return showToast('ইভেন্ট নাম ও তারিখ দিন', 'warning');
@@ -4217,24 +4572,29 @@ body[data-palette="white"] * {
     }
 
     async function deleteEvent(id) {
-        if (!database) return;
-        if (await swalConfirm('ডিলিট?', 'ইভেন্ট মুছে ফেলবেন?')) database.ref('events/' + id).remove();
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন ইভেন্ট মুছতে পারবেন', 'error');
+        if (await swalConfirm('ডিলিট?', 'ইভেন্ট মুছে ফেলবেন?')) {
+            await database.ref('events/' + id).remove();
+            pushNotification('মাদ্রাসার ইভেন্ট তালিকা আপডেট হয়েছে।');
+            showToast('ইভেন্ট মুছে ফেলা হয়েছে');
+        }
     }
 
     // Settings Save Handlers
     function saveHadithSettings() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন পরিবর্তন করতে পারবেন', 'error');
         const text = document.getElementById('settingsHadithText').value.trim();
         const ref = document.getElementById('settingsHadithRef').value.trim();
         if (!text) return showToast('হাদিস লিখুন', 'warning');
         database.ref('settings/hadith').set({ text, ref: ref || 'আল-হাদিস' }).then(() => {
             playUniqueUiSound('success');
             showToast('হাদিস আপডেট হয়েছে');
+            pushNotification('আজকের হাদিস ও শিক্ষা আপডেট করা হয়েছে।');
         });
     }
 
     function saveNamazSettings() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন সেটিংস বদলাতে পারবেন', 'error');
         const payload = {
             fajr: document.getElementById('setNamazFajr').value.trim() || '৫:০০',
             dhuhr: document.getElementById('setNamazDhuhr').value.trim() || '১:০০',
@@ -4245,17 +4605,19 @@ body[data-palette="white"] * {
         database.ref('settings/namaz').set(payload).then(() => {
             playUniqueUiSound('success');
             showToast('নামাজের সময়সূচি সেভ হয়েছে');
+            pushNotification('নামাজের সময়সূচি আপডেট করা হয়েছে।');
         });
     }
 
     function saveHeroSettings() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন সেটিংস বদলাতে পারবেন', 'error');
         const title = document.getElementById('settingsHeroTitle').value.trim();
         const subtitle = document.getElementById('settingsHeroSubtitle').value.trim();
         if (!title) return showToast('শিরোনাম লিখুন', 'warning');
         database.ref('settings/hero').set({ title, subtitle }).then(() => {
             playUniqueUiSound('success');
             showToast('হিরো ব্যানার আপডেট হয়েছে');
+            pushNotification('মাদ্রাসার প্রধান ব্যানার আপডেট করা হয়েছে।');
         });
     }
 
@@ -4263,7 +4625,8 @@ body[data-palette="white"] * {
     function applyGuardianStudentDataToUI(studentId, s) {
         if (!s) return;
         window.currentGuardianStudentData = s;
-        const classLine = s.classDetails || [s.className, s.roll ? `রোল: ${s.roll}` : ''].filter(Boolean).join(' | ');
+        const classCode = normalizeClassName(s.className || '১ম');
+        const classLine = s.classDetails || [`শ্রেণি: ${CLASS_DISPLAY_NAMES[classCode] || classCode}`, s.roll ? `রোল: ${s.roll}` : ''].filter(Boolean).join(' | ');
         if (document.getElementById('gStudentName')) document.getElementById('gStudentName').innerText = s.name || studentId;
         if (document.getElementById('gStudentDetails')) document.getElementById('gStudentDetails').innerText = classLine || 'শ্রেণি: ১ম';
         if (document.getElementById('gDisplayId')) document.getElementById('gDisplayId').innerText = studentId;
@@ -4275,7 +4638,7 @@ body[data-palette="white"] * {
         if (document.getElementById('gFeeStatus')) document.getElementById('gFeeStatus').innerText = s.feeStatus || 'পরিশোধিত';
         if (document.getElementById('gDueAmount')) document.getElementById('gDueAmount').innerText = toBengaliNumber(s.dueAmount || 0) + ' ৳';
         const photoEl = document.getElementById('gStudentPhoto');
-        if (photoEl && s.photo) photoEl.src = s.photo;
+        if (photoEl) photoEl.src = s.photo || getDefaultMadrasaLogo();
 
         const resBox = document.getElementById('gResultsContainer');
         const results = s.results ? Object.values(s.results).reverse() : [];
@@ -4307,19 +4670,21 @@ body[data-palette="white"] * {
     }
 
     function fetchStudentData(studentId) {
-        if (!database || !studentId) return;
+        if (!database || !studentId || (currentUserRole === 'guardian' && !currentGuardianStudentIds.includes(studentId))) return;
+        if (window.activeGuardianStudentRef) window.activeGuardianStudentRef.off();
+        currentUserId = studentId;
         const snap = loadOfflineSnapshot();
-        if (snap.lastGuardianId === studentId && snap.lastGuardianStudent) {
-            applyGuardianStudentDataToUI(studentId, snap.lastGuardianStudent);
-        }
-        database.ref('students/' + studentId).off();
-        database.ref('students/' + studentId).on('value', dataSnap => {
+        if (snap.lastGuardianId === studentId && snap.lastGuardianStudent) applyGuardianStudentDataToUI(studentId, snap.lastGuardianStudent);
+        window.activeGuardianStudentRef = database.ref('students/' + studentId);
+        window.activeGuardianStudentRef.on('value', dataSnap => {
             const s = dataSnap.val();
-            if (!s) return;
+            if (!s || (currentUserRole === 'guardian' && s.guardianAuthUid !== auth.currentUser?.uid)) return;
             saveOfflineSnapshot('lastGuardianId', studentId);
             saveOfflineSnapshot('lastGuardianStudent', s);
             applyGuardianStudentDataToUI(studentId, s);
         });
+        const selector = document.getElementById('guardianChildSelect');
+        if (selector) selector.value = studentId;
     }
 
     function renderGuardianChart(results) {
@@ -4386,7 +4751,7 @@ body[data-palette="white"] * {
         students.forEach(s => {
             if ((Number(s.dueAmount) || 0) > 0 || s.feeStatus === 'বাকি আছে') due++;
             else paid++;
-            const cls = s.className || 'অন্যান্য';
+            const cls = CLASS_DISPLAY_NAMES[normalizeClassName(s.className)] || 'শ্রেণি ঠিক করুন';
             classCounts[cls] = (classCounts[cls] || 0) + 1;
         });
 
@@ -4428,16 +4793,30 @@ body[data-palette="white"] * {
     function renderAdminDueList() {
         const box = document.getElementById('adminDueList');
         if (!box) return;
-        const dueEntries = Object.entries(allStudentsCache).filter(([, s]) => (Number(s.dueAmount) || 0) > 0);
+        const dueEntries = Object.entries(allStudentsCache).filter(([, student]) => (Number(student.dueAmount) || 0) > 0)
+            .sort((a,b) => Number(b[1].dueAmount || 0) - Number(a[1].dueAmount || 0));
         if (!dueEntries.length) {
             box.innerHTML = '<p class="text-emerald-300 text-center py-2">কোনো শিক্ষার্থীর বকেয়া নেই 🎉</p>';
             return;
         }
-        box.innerHTML = dueEntries.map(([id, s]) => `
-            <div class="flex justify-between items-center p-2 bg-emerald-950/70 border border-red-500/30 rounded-lg">
-                <span><b class="text-amber-300">${escapeHtml(s.name || id)}</b> (${escapeHtml(id)})</span>
-                <span class="font-bold text-red-400">${toBengaliNumber(s.dueAmount)} ৳</span>
+        box.innerHTML = dueEntries.map(([id, student]) => `
+            <div class="flex flex-wrap justify-between items-center gap-2 p-2 bg-emerald-950/70 border border-red-500/30 rounded-lg">
+                <span><b class="text-amber-300">${escapeHtml(student.name || id)}</b> (${escapeHtml(id)})<small class="block text-slate-400">${escapeHtml(CLASS_DISPLAY_NAMES[normalizeClassName(student.className)] || normalizeClassName(student.className))} / রোল ${escapeHtml(student.roll || '—')}</small></span>
+                <div class="flex items-center gap-2"><span class="font-bold text-red-400">${toBengaliNumber(student.dueAmount)} ৳</span><button type="button" onclick="removeDueRecord('${escapeHtml(id)}')" class="bg-red-600 hover:bg-red-500 text-white px-2.5 py-1.5 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-trash mr-1"></i>মুছুন</button></div>
             </div>`).join('');
+    }
+
+    async function removeDueRecord(studentId) {
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন বকেয়া মুছতে পারবেন', 'error');
+        const student = allStudentsCache[studentId];
+        if (!student) return showToast('শিক্ষার্থী পাওয়া যায়নি', 'error');
+        const ok = await swalConfirm('বকেয়া মুছবেন?', `${student.name || studentId}-এর ${toBengaliNumber(student.dueAmount || 0)} টাকার বকেয়া রেকর্ড মুছে ফেলবেন?`);
+        if (!ok) return;
+        try {
+            await database.ref('students/' + studentId).update({ dueAmount: null, feeStatus: 'পরিশোধিত', dueClearedAt: Date.now() });
+            pushStudentNotification(studentId, 'বকেয়া আপডেট', 'আপনার সন্তানের বকেয়া হিসাব হালনাগাদ করা হয়েছে।');
+            showToast('বকেয়া রেকর্ড ডেটাবেস থেকে মুছে ফেলা হয়েছে');
+        } catch (err) { showToast('বকেয়া মুছে ফেলা যায়নি', 'error'); }
     }
 
     // Tab Switchers
@@ -4452,6 +4831,7 @@ body[data-palette="white"] * {
     }
 
     function switchAdminTab(tabName) {
+        if (currentUserRole !== 'admin') return showToast('এই বিভাগ শুধু অ্যাডমিনের জন্য', 'error');
         document.querySelectorAll('.admin-tab').forEach(el => el.classList.add('hidden'));
         const target = document.getElementById('aTab_' + tabName);
         if (target) target.classList.remove('hidden');
@@ -4485,6 +4865,7 @@ body[data-palette="white"] * {
     }
 
     function exportFeesCSV() {
+        if (currentUserRole !== 'admin') return showToast('এই রিপোর্ট শুধু অ্যাডমিনের জন্য', 'error');
         const rows = [['StudentID', 'Name', 'Month', 'Amount', 'Method', 'Date']];
         Object.entries(allStudentsCache).forEach(([id, s]) => {
             if (s.fees) Object.values(s.fees).forEach(f => rows.push([id, s.name || '', f.month || '', f.amount || 0, f.method || '', f.date || '']));
@@ -4493,6 +4874,7 @@ body[data-palette="white"] * {
     }
 
     function exportResultsCSV() {
+        if (currentUserRole !== 'admin') return showToast('এই রিপোর্ট শুধু অ্যাডমিনের জন্য', 'error');
         const rows = [['StudentID', 'Name', 'Exam', 'Subject', 'Grade', 'Total', 'Date']];
         Object.entries(allStudentsCache).forEach(([id, s]) => {
             if (s.results) Object.values(s.results).forEach(r => rows.push([id, s.name || '', r.exam || '', r.subject || '', r.grade || '', r.total || '', r.date || '']));
@@ -4501,7 +4883,7 @@ body[data-palette="white"] * {
     }
 
     function backupAllData() {
-        if (!database) return;
+        if (!database || currentUserRole !== 'admin') return showToast('সম্পূর্ণ ব্যাকআপ শুধু অ্যাডমিন নিতে পারবেন', 'error');
         database.ref().once('value').then(snap => {
             downloadFile('annoor_full_backup.json', JSON.stringify(snap.val() || {}, null, 2), 'application/json');
             showToast('ব্যাকআপ ডাউনলোড সম্পন্ন');
@@ -4513,6 +4895,7 @@ body[data-palette="white"] * {
     const SOUND_PREF_KEY = 'annoor_ui_sound_enabled_v1';
     let soundEffectsEnabled = true;
     let sharedAudioCtx = null;
+    let soundVolume = 0.7;
 
     function getSharedAudioContext() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -4562,7 +4945,7 @@ body[data-palette="white"] * {
             osc.frequency.setValueAtTime(p.f1, now);
             osc.frequency.exponentialRampToValueAtTime(p.f2, now + p.dur);
             gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(p.vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, p.vol * soundVolume), now + 0.015);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -4575,7 +4958,14 @@ body[data-palette="white"] * {
         try {
             const saved = localStorage.getItem(SOUND_PREF_KEY);
             if (saved === '0') soundEffectsEnabled = false;
+            const volume = Number(localStorage.getItem('annoor_sound_volume_v1'));
+            if (Number.isFinite(volume) && volume > 0) soundVolume = Math.max(.1,Math.min(1,volume));
         } catch (_) {}
+        window.addEventListener('DOMContentLoaded',()=>{
+            const checkbox=document.getElementById('soundSettingCheckbox'); if(checkbox)checkbox.checked=soundEffectsEnabled;
+            const range=document.getElementById('soundVolumeRange'); if(range)range.value=Math.round(soundVolume*100);
+            updatePermissionStatus(); renderSavedAccounts();
+        });
         updateSoundToggleUI();
     })();
 
@@ -4683,6 +5073,7 @@ body[data-palette="white"] * {
 
     // ========== DAILY DIARY, ATTENDANCE, AUTOMATIC NAMAZ & FCM ==========
     const DEFAULT_CLASS_LIST = ['প্লে', 'নার্সারি', '১ম', '২য়', '৩য়'];
+    const CLASS_DISPLAY_NAMES = { 'প্লে':'প্লে', 'নার্সারি':'নার্সারি', '১ম':'প্রথম', '২য়':'দ্বিতীয়', '৩য়':'তৃতীয়' };
     const DEFAULT_DIARY_SUBJECTS = ['কুরআন ও তাজবীদ', 'আরবি', 'বাংলা', 'ইংরেজি', 'গণিত', 'সাধারণ জ্ঞান'];
     let guardianNotifRef = null;
     let lastNotifTs = Date.now();
@@ -4694,21 +5085,34 @@ body[data-palette="white"] * {
 
     function normalizeClassName(raw) {
         const map = {
-            'প্রথম': '১ম', 'প্রথম শ্রেণি': '১ম',
-            'দ্বিতীয়': '২য়', 'দ্বিতীয় শ্রেণি': '২য়',
-            'তৃতীয়': '৩য়', 'তৃতীয় শ্রেণি': '৩য়',
-            'প্লে গ্রুপ': 'প্লে'
+            'প্রথম': '১ম', 'প্রথম শ্রেণি': '১ম', 'প্রথম শ্রেণী': '১ম', '১ম শ্রেণি':'১ম', '১ম শ্রেণী':'১ম', '1st':'১ম', 'class 1':'১ম',
+            'দ্বিতীয়': '২য়', 'দ্বিতীয়': '২য়', 'দ্বিতীয় শ্রেণি': '২য়', 'দ্বিতীয় শ্রেণি':'২য়', 'দ্বিতীয় শ্রেণী':'২য়', '২য় শ্রেণি':'২য়', '২য় শ্রেণি':'২য়', '2nd':'২য়', 'class 2':'২য়',
+            'তৃতীয়': '৩য়', 'তৃতীয়':'৩য়', 'তৃতীয় শ্রেণি': '৩য়', 'তৃতীয় শ্রেণি':'৩য়', 'তৃতীয় শ্রেণী': '৩য়', '৩য় শ্রেণি':'৩য়', '৩য় শ্রেণি':'৩য়', '3rd':'৩য়', 'class 3':'৩য়',
+            'প্লে গ্রুপ': 'প্লে', 'play':'প্লে', 'nursery':'নার্সারি'
         };
         const clean = String(raw || '১ম').trim();
         return map[clean] || clean;
     }
 
-    function getAllKnownClasses() {
-        const set = new Set(DEFAULT_CLASS_LIST);
-        Object.values(allStudentsCache || {}).forEach(s => {
-            if (s && s.className) set.add(normalizeClassName(s.className));
+    function getAllKnownClasses() { return DEFAULT_CLASS_LIST.slice(); }
+
+    function bengaliDigitsToAscii(value) {
+        const bn='০১২৩৪৫৬৭৮৯', en='0123456789';
+        return String(value ?? '').replace(/[০-৯]/g, d => en[bn.indexOf(d)]);
+    }
+    function rollSortValue(value) {
+        const n = Number.parseInt(bengaliDigitsToAscii(String(value ?? '').replace(/[^০-৯0-9-]/g,'')), 10);
+        return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+    }
+    function sortStudentEntries(entries) {
+        return entries.slice().sort((a,b) => {
+            const ca = DEFAULT_CLASS_LIST.indexOf(normalizeClassName(a[1]?.className));
+            const cb = DEFAULT_CLASS_LIST.indexOf(normalizeClassName(b[1]?.className));
+            const classDiff = (ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb);
+            if (classDiff) return classDiff;
+            const rollDiff = rollSortValue(a[1]?.roll) - rollSortValue(b[1]?.roll);
+            return rollDiff || String(a[1]?.name || '').localeCompare(String(b[1]?.name || ''), 'bn');
         });
-        return Array.from(set);
     }
 
     function populateClassSelectors() {
@@ -4717,7 +5121,7 @@ body[data-palette="white"] * {
             const sel = document.getElementById(selId);
             if (!sel) return;
             const prev = sel.value;
-            sel.innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)} শ্রেণি</option>`).join('');
+            sel.innerHTML = classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(CLASS_DISPLAY_NAMES[c] || c)} শ্রেণি</option>`).join('');
             if (prev && classes.includes(prev)) sel.value = prev;
         });
     }
@@ -4813,71 +5217,110 @@ body[data-palette="white"] * {
         }).catch(() => showToast('সংরক্ষণ করা যায়নি', 'error'));
     }
 
+    function setAttendanceStatus(button, status) {
+        const row = button?.closest('.att-row');
+        if (!row) return;
+        row.dataset.status = status;
+        row.querySelectorAll('.att-choice').forEach(btn => {
+            const active = btn.dataset.status === status;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    }
+
     function loadAttendanceEditor() {
         if (!database || currentUserRole !== 'admin') return;
-        const cls = document.getElementById('attendanceClass')?.value || '১ম';
+        const cls = normalizeClassName(document.getElementById('attendanceClass')?.value || '১ম');
         const date = document.getElementById('attendanceDate')?.value || todayIsoDate();
         const list = document.getElementById('attendanceStudentList');
         const summary = document.getElementById('attendanceSummary');
         if (!list) return;
 
-        const studentsInClass = Object.entries(allStudentsCache || {}).filter(([, s]) => normalizeClassName(s.className) === cls);
-        if (studentsInClass.length === 0) {
-            if (summary) summary.innerText = `${cls} শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি।`;
+        const studentsInClass = sortStudentEntries(Object.entries(allStudentsCache || {}).filter(([, student]) => normalizeClassName(student.className) === cls));
+        if (!studentsInClass.length) {
+            if (summary) summary.innerText = `${CLASS_DISPLAY_NAMES[cls] || cls} শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি।`;
             list.innerHTML = '';
             return;
         }
 
+        list.innerHTML = '<p class="text-xs text-slate-300">উপস্থিতির তথ্য লোড হচ্ছে...</p>';
         database.ref(`dailyAttendance/${cls}/${date}`).once('value').then(snap => {
             const saved = snap.val() || {};
-            if (summary) summary.innerText = `${cls} শ্রেণি • মোট শিক্ষার্থী: ${toBengaliNumber(studentsInClass.length)} জন`;
-            list.innerHTML = studentsInClass.map(([id, s]) => {
-                const st = saved[id]?.status || 'উপস্থিত';
+            if (summary) summary.innerText = `${CLASS_DISPLAY_NAMES[cls] || cls} শ্রেণি • মোট শিক্ষার্থী: ${toBengaliNumber(studentsInClass.length)} জন • তারিখ: ${date}`;
+            list.innerHTML = studentsInClass.map(([id, student]) => {
+                const status = saved[id]?.status || '';
+                const presentActive = status === 'উপস্থিত' ? 'active' : '';
+                const absentActive = status === 'অনুপস্থিত' ? 'active' : '';
                 return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-950/75 border border-emerald-700/70 att-row" data-sid="${escapeHtml(id)}" data-sname="${escapeHtml(s.name || id)}">
-                        <div class="text-xs">
-                            <b class="text-amber-300">${escapeHtml(s.name || id)}</b>
-                            <span class="text-slate-400 ml-1">(${escapeHtml(id)} • রোল: ${escapeHtml(s.roll || '—')})</span>
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-950/75 border border-emerald-700/70 att-row" data-sid="${escapeHtml(id)}" data-sname="${escapeHtml(student.name || id)}" data-status="${escapeHtml(status)}">
+                        <div class="text-xs min-w-0"><b class="text-amber-300">${escapeHtml(student.name || id)}</b><span class="block text-[10px] text-slate-400">আইডি: ${escapeHtml(id)} • রোল: ${escapeHtml(student.roll || '—')}</span></div>
+                        <div class="att-actions">
+                            <button type="button" data-status="উপস্থিত" aria-pressed="${presentActive ? 'true' : 'false'}" onclick="setAttendanceStatus(this, 'উপস্থিত')" class="att-choice is-present ${presentActive}">উপস্থিত</button>
+                            <button type="button" data-status="অনুপস্থিত" aria-pressed="${absentActive ? 'true' : 'false'}" onclick="setAttendanceStatus(this, 'অনুপস্থিত')" class="att-choice is-absent ${absentActive}">অনুপস্থিত</button>
                         </div>
-                        <select class="module-input sm:w-40 text-xs att-status">
-                            <option value="উপস্থিত" ${st === 'উপস্থিত' ? 'selected' : ''}>উপস্থিত</option>
-                            <option value="অনুপস্থিত" ${st === 'অনুপস্থিত' ? 'selected' : ''}>অনুপস্থিত</option>
-                            <option value="ছুটিতে" ${st === 'ছুটিতে' ? 'selected' : ''}>ছুটিতে</option>
-                        </select>
                     </div>`;
             }).join('');
-        });
+        }).catch(() => { list.innerHTML = '<p class="text-xs text-red-300">উপস্থিতির তথ্য লোড করা যায়নি।</p>'; });
     }
 
-    function saveDailyAttendance() {
-        if (!database || currentUserRole !== 'admin') return;
-        const cls = document.getElementById('attendanceClass')?.value || '১ম';
+    async function saveDailyAttendance() {
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন উপস্থিতি সংরক্ষণ করতে পারবেন', 'error');
+        const cls = normalizeClassName(document.getElementById('attendanceClass')?.value || '১ম');
         const date = document.getElementById('attendanceDate')?.value || todayIsoDate();
-        const rows = document.querySelectorAll('#attendanceStudentList .att-row');
+        const rows = Array.from(document.querySelectorAll('#attendanceStudentList .att-row'));
         if (!rows.length) return showToast('শিক্ষার্থী তালিকা খালি', 'warning');
+        const unselected = rows.find(row => !['উপস্থিত','অনুপস্থিত'].includes(row.dataset.status));
+        if (unselected) return showToast(`${unselected.dataset.sname || 'একজন শিক্ষার্থী'}-এর উপস্থিতি নির্বাচন করুন`, 'warning');
 
+        startLoading();
         const updates = {};
         const ts = Date.now();
-        rows.forEach(row => {
-            const sid = row.getAttribute('data-sid');
-            const sname = row.getAttribute('data-sname');
-            const status = row.querySelector('.att-status')?.value || 'উপস্থিত';
-            updates[`dailyAttendance/${cls}/${date}/${sid}`] = { status, name: sname, ts };
-            updates[`studentAttendance/${sid}/${date}`] = { status, className: cls, date, ts };
-            updates[`students/${sid}/attendance`] = status;
-            const nKey = database.ref(`guardianNotifications/${sid}`).push().key;
-            updates[`guardianNotifications/${sid}/${nKey}`] = {
-                title: 'দৈনিক উপস্থিতি আপডেট',
-                message: `${date} তারিখে ${sname} মাদ্রাসায় "${status}" রয়েছে।`,
-                ts,
-                read: false
-            };
-        });
-
-        database.ref().update(updates).then(() => {
+        try {
+            for (const row of rows) {
+                const sid = row.dataset.sid;
+                const sname = row.dataset.sname;
+                const status = row.dataset.status;
+                const historySnap = await database.ref(`studentAttendance/${sid}`).once('value');
+                const history = historySnap.val() || {};
+                // Date is the key: saving the same date overwrites, never double-counts.
+                history[date] = { status, className: cls, date, ts };
+                const datedEntries = Object.values(history);
+                const presentDays = datedEntries.filter(item => item?.status === 'উপস্থিত').length;
+                const absentDays = datedEntries.filter(item => item?.status === 'অনুপস্থিত').length;
+                const totalDays = presentDays + absentDays;
+                const monthly = {};
+                Object.values(history).forEach(item => {
+                    if (!item?.date || !['উপস্থিত','অনুপস্থিত'].includes(item.status)) return;
+                    const monthKey = String(item.date).slice(0,7);
+                    if (!monthly[monthKey]) monthly[monthKey] = { present:0, absent:0, total:0, percentage:0 };
+                    if (item.status === 'উপস্থিত') monthly[monthKey].present++;
+                    if (item.status === 'অনুপস্থিত') monthly[monthKey].absent++;
+                    monthly[monthKey].total++;
+                });
+                Object.values(monthly).forEach(m => { m.percentage = m.total ? Number((m.present / m.total * 100).toFixed(2)) : 0; });
+                updates[`dailyAttendance/${cls}/${date}/${sid}`] = { status, name: sname, roll: allStudentsCache[sid]?.roll || '', ts };
+                updates[`studentAttendance/${sid}/${date}`] = { status, className: cls, date, ts };
+                updates[`students/${sid}/attendance`] = status;
+                updates[`students/${sid}/presentDays`] = presentDays;
+                updates[`students/${sid}/absentDays`] = absentDays;
+                updates[`students/${sid}/attendancePercentage`] = totalDays ? Number((presentDays / totalDays * 100).toFixed(2)) : 0;
+                updates[`students/${sid}/attendanceMonthly`] = monthly;
+                updates[`students/${sid}/attendanceSummary`] = { presentDays, absentDays, totalDays, percentage: totalDays ? Number((presentDays / totalDays * 100).toFixed(2)) : 0, updatedAt: ts };
+                const nKey = database.ref(`guardianNotifications/${sid}`).push().key;
+                updates[`guardianNotifications/${sid}/${nKey}`] = {
+                    title: 'দৈনিক উপস্থিতি আপডেট',
+                    message: `${date} তারিখে ${sname} মাদ্রাসায় "${status}" রয়েছে।`,
+                    ts,
+                    read: false
+                };
+            }
+            await database.ref().update(updates);
             playUniqueUiSound('success');
-            showToast('উপস্থিতি সংরক্ষিত ও অভিভাবকদের পাঠানো হয়েছে ✅');
-        }).catch(() => showToast('উপস্থিতি সেভ করা যায়নি', 'error'));
+            showToast('উপস্থিতি, শিক্ষার্থী প্রোফাইল ও মাসিক হিসাব সংরক্ষিত হয়েছে ✅');
+            loadAttendanceEditor();
+        } catch (err) {
+            showToast('উপস্থিতি সেভ করা যায়নি: ' + (err.message || ''), 'error');
+        } finally { finishLoading(); }
     }
 
     function loadGuardianDiaryAttendance() {
@@ -4910,10 +5353,14 @@ body[data-palette="white"] * {
             database.ref(`studentAttendance/${currentUserId}`).limitToLast(15).once('value').then(snap => {
                 const data = snap.val() || {};
                 const entries = Object.values(data).reverse();
+                const summary = window.currentGuardianStudentData?.attendanceSummary || {};
+                const summaryHtml = `<div class="p-2 rounded-lg bg-emerald-900/70 border border-gold-500/25 text-[11px] mb-2"><b class="text-amber-300">মোট উপস্থিতি:</b> ${toBengaliNumber(summary.presentDays ?? window.currentGuardianStudentData?.presentDays ?? 0)} দিন • <b class="text-red-300">অনুপস্থিতি:</b> ${toBengaliNumber(summary.absentDays ?? window.currentGuardianStudentData?.absentDays ?? 0)} দিন • <b class="text-emerald-200">উপস্থিতির হার:</b> ${toBengaliNumber(summary.percentage ?? window.currentGuardianStudentData?.attendancePercentage ?? 0)}%</div>`;
+                const monthStats = window.currentGuardianStudentData?.attendanceMonthly || {};
+                const monthHtml = Object.entries(monthStats).sort((a,b) => b[0].localeCompare(a[0])).slice(0,3).map(([month,m]) => `<div class="text-[10px] text-slate-300">${escapeHtml(month)}: উপস্থিত ${toBengaliNumber(m.present || 0)} • অনুপস্থিত ${toBengaliNumber(m.absent || 0)} • ${toBengaliNumber(m.percentage || 0)}%</div>`).join('');
                 if (!entries.length) {
-                    attBox.innerHTML = '<p class="text-xs text-slate-400">কোনো উপস্থিতি রেকর্ড নেই।</p>';
+                    attBox.innerHTML = summaryHtml + monthHtml + '<p class="text-xs text-slate-400">কোনো উপস্থিতি রেকর্ড নেই।</p>';
                 } else {
-                    attBox.innerHTML = entries.map(item => `
+                    attBox.innerHTML = summaryHtml + monthHtml + entries.map(item => `
                         <div class="flex justify-between items-center p-2 rounded-lg bg-emerald-950/70 border border-emerald-800 text-xs">
                             <span>${escapeHtml(item.date || '')}</span>
                             <span class="px-2 py-0.5 rounded font-bold ${item.status === 'অনুপস্থিত' ? 'status-absent' : 'status-present'}">${escapeHtml(item.status || '')}</span>
@@ -4950,58 +5397,137 @@ body[data-palette="white"] * {
             .catch(() => {});
     }
 
+    async function requestNotificationPermission() {
+        if (!('Notification' in window)) return showToast('এই ব্রাউজারে নোটিফিকেশন সাপোর্ট নেই', 'warning');
+        if (!window.isSecureContext) return showToast('নোটিফিকেশন চালু করতে HTTPS ওয়েবসাইট প্রয়োজন', 'warning');
+        const permission = await Notification.requestPermission();
+        updatePermissionStatus();
+        if (permission !== 'granted') return showToast('নোটিফিকেশন অনুমতি দেওয়া হয়নি', 'warning');
+        await enableGuardianNotifications();
+    }
     async function enableGuardianNotifications() {
-        playUniqueUiSound('toggle');
-        if (!('Notification' in window)) {
-            return showToast('আপনার ব্রাউজার পুশ নোটিফিকেশন সাপোর্ট করে না', 'warning');
-        }
-        const perm = await Notification.requestPermission();
-        if (perm !== 'granted') {
-            return showToast('নোটিফিকেশন অনুমতি দেওয়া হয়নি', 'warning');
-        }
-        await registerGuardianFCM();
-        initForegroundFCM();
-        showToast('লাইভ নোটিফিকেশন ও অডিও সতর্কতা চালু হয়েছে 🔔');
+        if (currentUserRole !== 'guardian') return showToast('অভিভাবক লগইন প্রয়োজন', 'warning');
+        if (!('Notification' in window) || Notification.permission !== 'granted') return requestNotificationPermission();
+        const reg = await registerOfflineAppShellWorker();
+        if (!reg) return showToast('অ্যাপের Service Worker চালু হয়নি। একই ডোমেইনের রুটে ফাইলগুলো আপলোড করুন।', 'error');
+        await registerGuardianFCM(); initForegroundFCM();
+        showToast('নোটিফিকেশন চালু হয়েছে। ব্যাকগ্রাউন্ড পুশের জন্য Firebase Functions deploy করতে হবে।');
     }
-
     async function registerGuardianFCM() {
-        if (!messaging || !database || !currentUserId) return;
+        if (!messaging || !database || currentUserRole !== 'guardian' || !currentGuardianStudentIds.length) return;
         try {
-            if ('serviceWorker' in navigator && !fcmServiceWorkerRegistration) {
-                fcmServiceWorkerRegistration = await navigator.serviceWorker.ready.catch(() => null);
-            }
-            const token = await messaging.getToken({
-                vapidKey: FCM_VAPID_KEY,
-                serviceWorkerRegistration: fcmServiceWorkerRegistration || undefined
+            const reg = fcmServiceWorkerRegistration || await navigator.serviceWorker.ready;
+            const token = await messaging.getToken({ vapidKey: FCM_VAPID_KEY, serviceWorkerRegistration: reg });
+            if (!token) return;
+            const updates = {};
+            currentGuardianStudentIds.forEach(studentId => {
+                updates[`fcmTokens/${studentId}/${auth.currentUser.uid}`] = { token, updatedAt: Date.now() };
             });
-            if (token) {
-                await database.ref(`fcmTokens/${currentUserId}`).set({
-                    token,
-                    updatedAt: Date.now()
-                });
-            }
-        } catch (_) {}
+            await database.ref().update(updates);
+        } catch (err) { console.warn('FCM token registration failed:', err); }
     }
-
     function initForegroundFCM() {
-        if (!database || !currentUserId) return;
-        if (guardianNotifRef) guardianNotifRef.off();
-        guardianNotifRef = database.ref(`guardianNotifications/${currentUserId}`).limitToLast(5);
-        guardianNotifRef.on('child_added', snap => {
-            const val = snap.val();
-            if (!val || (val.ts && val.ts < lastNotifTs)) return;
-            lastNotifTs = Date.now();
-            playUniqueUiSound('success');
-            showToast(`${val.title || 'নোটিফিকেশন'}: ${val.message || ''}`);
+        if (!messaging || currentUserRole !== 'guardian') return;
+        if (window.foregroundMessageHandlerAttached) return;
+        window.foregroundMessageHandlerAttached = true;
+        messaging.onMessage(payload => {
+            const title = payload?.notification?.title || 'মাদ্রাসার নোটিফিকেশন';
+            const body = payload?.notification?.body || payload?.data?.message || 'নতুন আপডেট এসেছে';
+            playUniqueUiSound('success'); showToast(`${title}: ${body}`);
+            if (document.visibilityState === 'hidden' && Notification.permission === 'granted') {
+                navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon:getDefaultMadrasaLogo(), badge:getDefaultMadrasaLogo(), data:{url:'./'} })).catch(()=>{});
+            }
         });
     }
-document.querySelectorAll('button').forEach(button => {
-        if (button.textContent.includes('সাদা থিম')) {
-            button.addEventListener('click', () => {
-                document.body.setAttribute('data-palette', 'white');
-            });
+    async function requestLocationPermission() {
+        if (!navigator.geolocation) return showToast('এই ডিভাইসে লোকেশন সুবিধা নেই', 'warning');
+        navigator.geolocation.getCurrentPosition(
+            pos => showToast('লোকেশন অনুমতি পাওয়া গেছে। নির্দিষ্ট কাজের জন্যই ব্যবহার হবে।'),
+            err => showToast(err.code === 1 ? 'লোকেশন অনুমতি দেওয়া হয়নি' : 'লোকেশন পাওয়া যায়নি', 'warning'),
+            {enableHighAccuracy:false, timeout:10000, maximumAge:60000}
+        );
+    }
+    function openMediaPicker() {
+        const input = document.getElementById('permissionMediaPicker');
+        if (input) input.click();
+    }
+    function handlePermissionMediaSelection(input) {
+        if (!input?.files?.length) return;
+        showToast(`${toBengaliNumber(input.files.length)}টি মিডিয়া ফাইল নির্বাচন করা হয়েছে। আপলোড কেবল সংশ্লিষ্ট ফিচার থেকে হবে।`);
+        input.value = '';
+    }
+    function updatePermissionStatus() {
+        const el = document.getElementById('permissionStatusText');
+        if (!el) return;
+        const n = ('Notification' in window) ? Notification.permission : 'unsupported';
+        el.innerText = `নোটিফিকেশন: ${n === 'granted' ? 'অনুমোদিত' : n === 'denied' ? 'ব্লক করা' : 'এখনো অনুমতি নেওয়া হয়নি'}। ছবি/ভিডিও ফাইল পিকার প্রয়োজনের সময় খুলবে; লোকেশন শুধু বোতাম চাপলে চাওয়া হবে।`;
+    }
+    function setSoundEnabled(enabled) {
+        soundEffectsEnabled = Boolean(enabled);
+        try { localStorage.setItem(SOUND_PREF_KEY, soundEffectsEnabled ? '1' : '0'); } catch (_) {}
+        updateSoundToggleUI();
+        const check = document.getElementById('soundSettingCheckbox'); if (check) check.checked = soundEffectsEnabled;
+        if (soundEffectsEnabled) playUniqueUiSound('toggle');
+    }
+    // soundVolume is declared alongside the sound engine above.
+    function setSoundVolume(value) {
+        soundVolume = Math.max(0.1, Math.min(1, Number(value) / 100));
+        try { localStorage.setItem('annoor_sound_volume_v1', String(soundVolume)); } catch (_) {}
+    }
+    function getDefaultMadrasaLogo() {
+        return window.annoorDefaultLogo || '1000053910.jpg';
+    }
+    async function saveAdminSiteContent() {
+        if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন সাইটের লেখা বদলাতে পারবেন', 'error');
+        const get = id => document.getElementById(id)?.value?.trim() || '';
+        const logo = get('siteLogoUrlInput');
+        if (logo) { try { const u=new URL(logo); if (!['https:','http:'].includes(u.protocol)) throw new Error(); } catch (_) { return showToast('লোগোর সঠিক URL দিন', 'warning'); } }
+        let textOverrides = {};
+        const rawOverrides = get('siteTextOverridesInput');
+        if (rawOverrides) {
+            try { textOverrides = JSON.parse(rawOverrides); }
+            catch (_) { return showToast('অন্যান্য লেখার JSON সঠিক নয়', 'warning'); }
+            if (!textOverrides || typeof textOverrides !== 'object' || Array.isArray(textOverrides)) return showToast('লেখার JSON একটি key-value object হতে হবে', 'warning');
         }
-    });
+        const data = {
+            brandTitle:get('siteBrandTitleInput'), brandSub:get('siteBrandSubInput'),
+            heroTitle:get('siteHeroTitleInput'), heroSubtitle:get('siteHeroSubtitleInput'),
+            footerTagline:get('siteFooterTaglineInput'), logoUrl:logo
+        };
+        try {
+            await database.ref('settings/siteContent').set({...data,updatedAt:Date.now()});
+            await database.ref('settings/textOverrides').set(textOverrides);
+            applyAdminSiteContent(data); applyTextOverrides(textOverrides);
+            pushNotification('ওয়েবসাইটের পরিচিতি ও লেখা আপডেট করা হয়েছে।'); showToast('সাইটের লেখা সংরক্ষিত হয়েছে');
+        }
+        catch (err) { showToast('লেখা সংরক্ষণ করা যায়নি: '+(err.message||''), 'error'); }
+    }
+    function applyAdminSiteContent(data) {
+        if (!data) return;
+        const setText = (selector, value) => { if (!value) return; document.querySelectorAll(selector).forEach(el => el.textContent=value); };
+        setText('[data-i18n="brandTitle"]', data.brandTitle); setText('[data-i18n="brandSub"]', data.brandSub);
+        if (data.heroTitle && document.getElementById('heroTitle')) document.getElementById('heroTitle').textContent=data.heroTitle;
+        if (data.heroSubtitle && document.getElementById('heroSubtitle')) document.getElementById('heroSubtitle').textContent=data.heroSubtitle;
+        if (data.footerTagline) document.querySelectorAll('[data-i18n="footerTagline"]').forEach(el=>el.textContent=data.footerTagline);
+        if (data.logoUrl) { window.annoorDefaultLogo=data.logoUrl; document.querySelectorAll('img[src="1000053910.jpg"]').forEach(img=>{img.src=data.logoUrl;}); }
+        const fields = {siteBrandTitleInput:'brandTitle',siteBrandSubInput:'brandSub',siteHeroTitleInput:'heroTitle',siteHeroSubtitleInput:'heroSubtitle',siteFooterTaglineInput:'footerTagline',siteLogoUrlInput:'logoUrl'};
+        Object.entries(fields).forEach(([id,key])=>{const el=document.getElementById(id);if(el && data[key]!=null)el.value=data[key];});
+    }
+    function listenAdminSiteContent() {
+        if (!database) return;
+        database.ref('settings/siteContent').on('value',snap=>applyAdminSiteContent(snap.val()||{}));
+        database.ref('settings/textOverrides').on('value',snap=>applyTextOverrides(snap.val()||{}));
+    }
+    function applyTextOverrides(overrides) {
+        if (!overrides || typeof overrides !== 'object') return;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (Object.prototype.hasOwnProperty.call(overrides,key) && typeof overrides[key] === 'string') el.textContent = overrides[key];
+        });
+        const input = document.getElementById('siteTextOverridesInput');
+        if (input && currentUserRole === 'admin' && document.activeElement !== input) input.value = Object.keys(overrides).length ? JSON.stringify(overrides,null,2) : '';
+    }
+
 </script>
 </body>
 </html>
