@@ -14,7 +14,7 @@
     <link rel="apple-touch-icon" href="1000053910.jpg">
     <title>আন-নূর ইন্টারন্যাশনাল মাদ্রাসা — স্মার্ট প্রিমিয়াম প্যানেল</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Orbitron:wght@500;700;900&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Premium Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -40,8 +40,10 @@
                             gold: { 300: '#fde047', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
                         },
                         fontFamily: {
-                            bengali: ['"Hind Siliguri"', '"Noto Sans Arabic"', '"Noto Sans Devanagari"', 'sans-serif'],
-                            digital: ['"Orbitron"', 'sans-serif']
+            bengali: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+            english: ['"Inter"', '"Poppins"', 'sans-serif'],
+            arabic: ['"Amiri"', '"Noto Naskh Arabic"', 'serif'],
+            digital: ['"Orbitron"', 'sans-serif']
                         }
                     }
                 }
@@ -162,7 +164,7 @@ body[data-palette="white"] * {
 
         /* Base Theme & Glassmorphism Styles */
         body {
-            font-family: 'Hind Siliguri', 'Noto Sans Arabic', 'Noto Sans Devanagari', sans-serif;
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
             background: var(--bg-grad);
             background-size: 300% 300%;
             background-attachment: fixed;
@@ -171,6 +173,11 @@ body[data-palette="white"] * {
             padding-bottom: 120px;
             animation: ambientBgShift 18s ease-in-out infinite;
         }
+        :lang(ar), .arabic-text, .intro-arabic, .quran-arabic {
+            font-family: 'Amiri', 'Noto Naskh Arabic', serif !important;
+            line-height: 2.05;
+        }
+        :lang(en), .english-text { font-family: 'Inter', 'Poppins', sans-serif; }
         body.light-theme {
             background: var(--bg-grad-light);
             background-size: 300% 300%;
@@ -1031,6 +1038,8 @@ body[data-palette="white"] * {
 <div id="quickNav" class="max-w-6xl mx-auto w-full px-3 sm:px-4 pt-4 flex flex-wrap gap-2 justify-center text-xs no-print">
     <button onclick="showSection('publicView')" class="px-3.5 py-1.5 rounded-xl bg-emerald-800/80 text-gold-300 hover:bg-emerald-700 border border-emerald-600 font-semibold transition shadow"><i class="fa-solid fa-house mr-1"></i> <span data-i18n="navHome">মূল পেজ</span></button>
     <button onclick="openActivePortalOrLogin()" class="px-3.5 py-1.5 rounded-xl bg-gold-500 text-emerald-950 hover:bg-gold-400 font-bold transition shadow"><i class="fa-solid fa-user-lock mr-1"></i> <span data-i18n="navLogin">লগইন করুন</span></button>
+    <button onclick="showSection('quranSection')" class="px-3.5 py-1.5 rounded-xl bg-teal-500/20 text-teal-200 hover:bg-teal-500/30 border border-teal-400/40 font-bold transition shadow"><i class="fa-solid fa-book-quran mr-1"></i> কোরআন পড়ুন</button>
+    <button onclick="showSection('islamicSection')" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 border border-indigo-400/40 font-bold transition shadow"><i class="fa-solid fa-moon mr-1"></i> ইসলামিক লাইব্রেরি</button>
     <button onclick="showSection('complaintSection')" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 border border-amber-500/40 font-semibold transition shadow"><i class="fa-solid fa-comment-dots mr-1"></i> <span data-i18n="navComplaint">অভিযোগ বক্স</span></button>
     <button onclick="showSection('admissionSection')" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 font-semibold transition shadow"><i class="fa-solid fa-user-plus mr-1"></i> <span data-i18n="navAdmission">অনলাইন ভর্তি</span></button>
     <button onclick="showSection('appSettingsSection')" class="px-3.5 py-1.5 rounded-xl bg-purple-500/25 text-purple-200 hover:bg-purple-500/35 border border-purple-400/45 font-semibold transition shadow"><i class="fa-solid fa-gear mr-1"></i> <span data-i18n="navSettings">সেটিংস ও About</span></button>
@@ -1065,14 +1074,48 @@ body[data-palette="white"] * {
             <p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-chalkboard-user mr-1"></i> <span data-i18n="statTeachersLbl">শিক্ষক</span></p>
         </div>
         <div class="glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-blue-400">
-            <p class="text-2xl md:text-3xl font-bold text-blue-300 font-digital">১২</p>
-            <p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-medal mr-1"></i> <span data-i18n="statExpLbl">বছরের অভিজ্ঞতা</span></p>
+            <p class="text-2xl md:text-3xl font-bold text-blue-300 font-digital" id="statComplaints">০</p>
+            <p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-comment-dots mr-1"></i> অভিযোগের সংখ্যা</p>
         </div>
         <div class="glass-card p-4 rounded-2xl text-center stat-card border-t-2 border-amber-400">
             <p class="text-2xl md:text-3xl font-bold text-amber-300 font-digital">১০০%</p>
             <p class="text-[11px] text-slate-300 mt-1"><i class="fa-solid fa-thumbs-up mr-1"></i> <span data-i18n="statPassLbl">পাসের হার</span></p>
         </div>
     </div>
+
+
+    <!-- RAMADAN COUNTDOWN & DAILY FASTING INFORMATION -->
+    <section id="ramadanHomeCard" class="relative overflow-hidden rounded-3xl border border-amber-300/40 bg-gradient-to-br from-[#071c32] via-[#123d45] to-[#06291f] p-5 md:p-7 shadow-2xl">
+        <div class="pointer-events-none absolute -right-8 -top-8 text-[130px] text-amber-200/10"><i class="fa-solid fa-moon"></i></div>
+        <div class="relative z-10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div><span class="text-[10px] tracking-[.18em] text-amber-200/80">AN-NOOR • RAMADAN SPECIAL</span><h3 class="text-xl md:text-2xl font-bold text-amber-200 mt-1">রমজানকে স্বাগত জানান</h3><p id="ramadanStatusText" class="text-xs text-emerald-100 mt-1">সম্ভাব্য ১ রমজান: ৮ ফেব্রুয়ারি ২০২৭ • চাঁদ দেখার ওপর নির্ভরশীল</p></div>
+                <span class="rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-[10px] font-bold text-amber-100">রমজান ১৪৪৮ হিজরি</span>
+            </div>
+            <div class="grid grid-cols-5 gap-2 text-center" aria-label="রমজান কাউন্টডাউন">
+                <div class="rounded-xl border border-white/10 bg-white/5 p-2"><b id="ramadanMonths" class="block text-xl md:text-3xl font-bold text-white font-digital">০</b><span class="text-[10px] text-emerald-100">মাস</span></div>
+                <div class="rounded-xl border border-white/10 bg-white/5 p-2"><b id="ramadanDays" class="block text-xl md:text-3xl font-bold text-white font-digital">০</b><span class="text-[10px] text-emerald-100">দিন</span></div>
+                <div class="rounded-xl border border-white/10 bg-white/5 p-2"><b id="ramadanHours" class="block text-xl md:text-3xl font-bold text-white font-digital">০০</b><span class="text-[10px] text-emerald-100">ঘণ্টা</span></div>
+                <div class="rounded-xl border border-white/10 bg-white/5 p-2"><b id="ramadanMinutes" class="block text-xl md:text-3xl font-bold text-white font-digital">০০</b><span class="text-[10px] text-emerald-100">মিনিট</span></div>
+                <div class="rounded-xl border border-white/10 bg-white/5 p-2"><b id="ramadanSeconds" class="block text-xl md:text-3xl font-bold text-amber-200 font-digital">০০</b><span class="text-[10px] text-emerald-100">সেকেন্ড</span></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-rose-500/15 border border-rose-300/25 p-3"><b class="block text-rose-200 text-sm">১ম ১০ দিন • রহমত</b><span class="text-[10px] text-rose-100/80">আল্লাহর রহমতের আশা</span></div>
+                <div class="rounded-xl bg-sky-500/15 border border-sky-300/25 p-3"><b class="block text-sky-200 text-sm">২য় ১০ দিন • মাগফিরাত</b><span class="text-[10px] text-sky-100/80">ক্ষমা প্রার্থনা</span></div>
+                <div class="rounded-xl bg-emerald-500/15 border border-emerald-300/25 p-3"><b class="block text-emerald-200 text-sm">শেষ ১০ দিন • নাজাত</b><span class="text-[10px] text-emerald-100/80">মুক্তি ও ইবাদতের চেষ্টা</span></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-2xl bg-black/20 border border-amber-200/20 p-3"><div class="flex items-center gap-2 text-amber-100 text-xs font-bold"><i class="fa-solid fa-cloud-sun"></i> সেহরির শেষ সময়</div><p id="ramadanSehriTime" class="text-2xl text-white font-bold mt-1">নির্ধারণাধীন</p><p class="text-[10px] text-emerald-100/80">দিনাজপুর • ফজরের সময় অনুযায়ী যাচাই করুন</p></div>
+                <div class="rounded-2xl bg-black/20 border border-amber-200/20 p-3"><div class="flex items-center gap-2 text-amber-100 text-xs font-bold"><i class="fa-solid fa-sun"></i> ইফতারের সময়</div><p id="ramadanIftarTime" class="text-2xl text-white font-bold mt-1">নির্ধারণাধীন</p><p class="text-[10px] text-emerald-100/80">দিনাজপুর • মাগরিবের সময় অনুযায়ী যাচাই করুন</p></div>
+            </div>
+            <p id="ramadanTimeSource" class="text-[10px] text-emerald-100/75">সময়সূচি অ্যাডমিন যাচাই ও হালনাগাদ করবেন। সরকারি চাঁদ দেখার ঘোষণায় রমজানের তারিখ এক দিন পরিবর্তিত হতে পারে।</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-white/5 border border-white/10 p-3"><b class="text-amber-200">সেহরির জন্য</b><p class="text-white mt-1" lang="ar" dir="rtl">بِسْمِ اللَّهِ</p><p id="ramadanSuhoorText" class="text-emerald-100">খাবার শুরুতে বিসমিল্লাহ বলুন। সেহরির জন্য নির্দিষ্ট সহিহ বাক্য বাধ্যতামূলক নয়।</p></div>
+                <div class="rounded-xl bg-white/5 border border-white/10 p-3"><b class="text-amber-200">ইফতারের দোয়া</b><p class="text-white mt-1 text-base" lang="ar" dir="rtl">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</p><p id="ramadanIftarText" class="text-emerald-100">পিপাসা দূর হলো, শিরা-উপশিরা সিক্ত হলো এবং ইনশাআল্লাহ সওয়াব সাব্যস্ত হলো। (সুনান আবু দাউদ ২৩৫৭)</p></div>
+            </div>
+            <div class="flex flex-wrap gap-2"><button onclick="showSection('islamicSection')" class="rounded-xl bg-amber-300 px-4 py-2 text-xs font-bold text-emerald-950"><i class="fa-solid fa-book-open mr-1"></i> দোয়া ও যিকির</button><button onclick="showSection('quranSection')" class="rounded-xl border border-amber-200/40 bg-white/5 px-4 py-2 text-xs font-bold text-amber-100"><i class="fa-solid fa-book-quran mr-1"></i> কোরআন পড়ুন</button></div>
+        </div>
+    </section>
 
     <div id="publicStudentsSection" class="hidden glass-card p-5 rounded-2xl space-y-3 border border-gold-500/30">
         <h3 class="text-sm font-bold text-amber-300 border-b border-emerald-700/50 pb-2 flex items-center gap-2"><i class="fa-solid fa-users text-gold-400"></i> <span data-i18n="secPublicStudents">পাবলিক শিক্ষার্থী প্রোফাইল</span></h3>
@@ -1256,6 +1299,54 @@ body[data-palette="white"] * {
         </div>
         <button type="submit" class="w-full bg-gradient-to-r from-gold-400 to-amber-500 text-emerald-950 font-bold py-2.5 rounded-xl shadow-lg hover:from-gold-500 hover:to-amber-600 transition"><i class="fa-solid fa-paper-plane mr-1"></i> <span data-i18n="compSubmit">অভিযোগ জমা দিন</span></button>
     </form>
+    <div id="guardianComplaintHistory" class="border-t border-emerald-700/60 pt-4 space-y-2"><h4 class="text-sm font-bold text-amber-300">আপনার পাঠানো অভিযোগ ও উত্তর</h4><div id="myComplaintsList" class="space-y-2 text-xs"><p class="text-slate-400">লগইন করার পর আপনার অভিযোগ দেখা যাবে।</p></div></div>
+</div>
+
+
+<!-- ========== QURAN READER ========== -->
+<div id="quranSection" class="hidden space-y-4 tab-content">
+    <div class="glass-card rounded-3xl p-5 md:p-7 border border-emerald-500/30 space-y-3">
+        <div class="text-center"><p class="text-[10px] tracking-[.2em] text-amber-300">الْقُرْآنُ الْكَرِيمُ</p><h2 class="text-2xl font-bold text-amber-300 mt-1">পবিত্র আল-কোরআন</h2><p class="text-xs text-slate-300">সূরা অথবা পারা অনুযায়ী পড়ুন • বাংলা অনুবাদ নির্বাচন করুন</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="setQuranReadingMode('arabic')" id="quranArabicModeBtn" class="rounded-2xl border border-amber-400/50 bg-amber-500/15 p-4 text-left"><b class="text-amber-200"><i class="fa-solid fa-book-quran mr-2"></i>শুধু কোরআন পড়ুন</b><span class="block text-[11px] text-slate-300 mt-1">আরবি মুসহাফের পাঠ</span></button>
+            <button type="button" onclick="setQuranReadingMode('translation')" id="quranTranslationModeBtn" class="rounded-2xl border border-teal-400/50 bg-teal-500/10 p-4 text-left"><b class="text-teal-200"><i class="fa-solid fa-language mr-2"></i>অর্থসহ কোরআন পড়ুন</b><span class="block text-[11px] text-slate-300 mt-1">আরবি আয়াত ও অনুবাদ</span></button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <label class="text-slate-200">কোনভাবে পড়বেন<select id="quranBrowseMode" class="module-input mt-1" onchange="updateQuranBrowseControls()"><option value="surah">সূরা অনুযায়ী</option><option value="juz">পারা অনুযায়ী</option><option value="page">হাফেজি পৃষ্ঠা অনুযায়ী</option></select></label>
+            <label id="quranSurahSelectWrap" class="text-slate-200">সূরা নির্বাচন<select id="quranSurahSelect" class="module-input mt-1"></select></label>
+            <label id="quranJuzSelectWrap" class="hidden text-slate-200">পারা নির্বাচন<select id="quranJuzSelect" class="module-input mt-1"></select></label>
+            <label id="quranPageSelectWrap" class="hidden text-slate-200">হাফেজি পৃষ্ঠা নির্বাচন<select id="quranPageSelect" class="module-input mt-1"></select></label>
+            <label class="text-slate-200">বাংলা অনুবাদক<select id="quranTranslationSelect" class="module-input mt-1"><option value="bn.bengali">বাংলা অনুবাদ (ডিফল্ট)</option></select></label>
+        </div>
+        <div class="flex flex-wrap gap-2"><button type="button" onclick="loadQuranSelection()" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white"><i class="fa-solid fa-book-open mr-1"></i> পড়া শুরু করুন</button><button type="button" onclick="saveQuranBookmark()" class="rounded-xl border border-amber-400/40 px-4 py-2 text-xs font-bold text-amber-200"><i class="fa-solid fa-bookmark mr-1"></i> বুকমার্ক</button><button type="button" onclick="restoreQuranBookmark()" class="rounded-xl border border-slate-500/40 px-4 py-2 text-xs font-bold text-slate-200">শেষ পড়া খুলুন</button></div>
+        <p id="quranApiStatus" class="text-[11px] text-slate-400">কোরআনের আরবি পাঠ ও অনুবাদ লোড করতে ইন্টারনেট প্রয়োজন।</p>
+    </div>
+    <div id="quranReaderTitle" class="text-center text-amber-300 font-bold"></div>
+    <div id="quranVerses" class="space-y-3"><div class="glass-card rounded-2xl p-5 text-center text-sm text-slate-300">সূরা বা পারা নির্বাচন করে পড়া শুরু করুন।</div></div>
+</div>
+
+<!-- ========== ISLAMIC LIBRARY ========== -->
+<div id="islamicSection" class="hidden space-y-4 tab-content">
+    <div class="glass-card rounded-3xl p-5 border border-amber-400/30 space-y-2"><h2 class="text-xl font-bold text-amber-300"><i class="fa-solid fa-moon mr-2"></i>ইসলামিক লাইব্রেরি</h2><p class="text-xs text-slate-300">হাদিস, দোয়া ও দৈনন্দিন যিকির • যাচাইকৃত সূত্রসহ পড়ুন</p></div>
+    <div class="grid grid-cols-3 gap-2 text-xs"><button onclick="showIslamicLibraryTab('hadith')" data-islamic-tab="hadith" class="islamic-tab-btn rounded-xl bg-amber-500/20 border border-amber-400/40 p-3 text-amber-200 font-bold">হাদিস</button><button onclick="showIslamicLibraryTab('tasbih')" data-islamic-tab="tasbih" class="islamic-tab-btn rounded-xl bg-emerald-500/10 border border-emerald-400/30 p-3 text-emerald-200 font-bold">তাসবিহ</button><button onclick="showIslamicLibraryTab('dua')" data-islamic-tab="dua" class="islamic-tab-btn rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 text-sky-200 font-bold">দোয়া</button></div>
+    <div id="islamicHadithPane" class="space-y-3">
+        <div class="glass-card rounded-2xl p-5 border border-amber-400/30 space-y-2"><div class="flex justify-between items-center"><b class="text-amber-300 text-sm">হাদিস কার্ড</b><span id="hadithCarouselNumber" class="text-[10px] text-slate-400"></span></div><p id="hadithCarouselArabic" lang="ar" dir="rtl" class="quran-arabic text-right text-xl text-amber-100"></p><p id="hadithCarouselText" class="text-sm text-slate-100 leading-relaxed">হাদিস লোড হচ্ছে...</p><p id="hadithCarouselReference" class="text-right text-[11px] text-amber-300"></p><div class="flex gap-2"><button onclick="showHadithCard(-1)" class="rounded-lg border border-amber-400/30 px-3 py-1.5 text-xs text-amber-200">আগের</button><button onclick="toggleHadithAutoPlay()" id="hadithAutoPlayBtn" class="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-emerald-950">অটো চালু</button><button onclick="showHadithCard(1)" class="rounded-lg border border-amber-400/30 px-3 py-1.5 text-xs text-amber-200">পরের</button></div><p class="text-[10px] text-slate-400">স্বয়ংক্রিয়ভাবে প্রতি ২.৫ সেকেন্ডে পরিবর্তিত হবে। সূত্রসহ কনটেন্ট অ্যাডমিন যোগ করবেন।</p></div>
+        <div id="hadithLibraryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div class="flex items-center justify-between text-xs"><button onclick="changeIslamicPage('hadith',-1)" class="rounded-lg border border-slate-500/40 px-3 py-2">আগের ১০টি</button><span id="hadithPageLabel" class="text-slate-400"></span><button onclick="changeIslamicPage('hadith',1)" class="rounded-lg border border-slate-500/40 px-3 py-2">পরের ১০টি</button></div>
+    </div>
+    <div id="islamicTasbihPane" class="hidden space-y-3">
+        <div class="glass-card rounded-2xl p-5 border border-emerald-400/30 space-y-3">
+            <div class="text-center"><span class="text-[10px] text-emerald-200">সময় অনুযায়ী যিকির</span><h3 id="tasbihTimeLabel" class="text-lg font-bold text-emerald-200">সকালের যিকির</h3><p id="tasbihTimeHint" class="text-[11px] text-slate-300">সকালের যিকির নির্বাচন করা হয়েছে।</p></div>
+            <select id="tasbihSelect" class="module-input" onchange="selectTasbihFromDropdown()"></select>
+            <p id="tasbihArabic" lang="ar" dir="rtl" class="quran-arabic text-center text-2xl text-amber-100"></p><p id="tasbihMeaning" class="text-center text-xs text-slate-200"></p>
+            <div class="flex items-center justify-center gap-2"><label class="text-xs text-slate-300" for="tasbihTargetSelect">লক্ষ্য</label><select id="tasbihTargetSelect" class="module-input max-w-28" onchange="changeTasbihTarget()"><option value="33">৩৩ বার</option><option value="100">১০০ বার</option><option value="custom">নিজের সংখ্যা</option></select><input id="tasbihCustomTarget" type="number" min="1" max="100000" class="module-input hidden max-w-24" placeholder="সংখ্যা" onchange="applyCustomTasbihTarget()"></div>
+            <div class="text-center"><p class="text-[10px] text-slate-400">আপনার গণনা</p><p id="tasbihCountDisplay" class="text-5xl font-bold text-amber-300 font-digital">০</p><p id="tasbihTargetDisplay" class="text-xs text-emerald-200">লক্ষ্য: ৩৩</p></div>
+            <div class="flex justify-center"><button id="tasbihTapButton" type="button" onclick="incrementTasbih()" class="tasbih-tap-button rounded-full w-40 h-40 border-4 border-amber-200/60 bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 text-emerald-950 shadow-[0_0_35px_rgba(251,191,36,.35)]"><i class="fa-solid fa-hand-pointer text-2xl"></i><span class="block text-lg font-extrabold mt-2">তাসবিহ</span><span class="block text-[10px] font-bold">ট্যাপ করুন</span></button></div>
+            <div class="flex justify-center"><button onclick="resetTasbih()" class="rounded-xl border border-red-400/40 px-4 py-2 text-xs text-red-200">গণনা রিসেট</button></div><p id="tasbihCompleteMsg" class="text-center text-xs text-emerald-300"></p>
+        </div>
+        <div id="tasbihLibraryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div class="flex items-center justify-between text-xs"><button onclick="changeIslamicPage('tasbih',-1)" class="rounded-lg border border-slate-500/40 px-3 py-2">আগের ১০টি</button><span id="tasbihPageLabel" class="text-slate-400"></span><button onclick="changeIslamicPage('tasbih',1)" class="rounded-lg border border-slate-500/40 px-3 py-2">পরের ১০টি</button></div>
+    </div>
+    <div id="islamicDuaPane" class="hidden space-y-3"><div id="duaLibraryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div class="flex items-center justify-between text-xs"><button onclick="changeIslamicPage('dua',-1)" class="rounded-lg border border-slate-500/40 px-3 py-2">আগের ১০টি</button><span id="duaPageLabel" class="text-slate-400"></span><button onclick="changeIslamicPage('dua',1)" class="rounded-lg border border-slate-500/40 px-3 py-2">পরের ১০টি</button></div></div>
+    <div class="rounded-xl border border-slate-500/30 bg-slate-900/30 p-3 text-[10px] text-slate-400">কার্ডের সংখ্যা ডেটাবেসে যোগ করা যাচাইকৃত কনটেন্টের ওপর নির্ভর করবে। ৫০০টি করে হাদিস, তাসবিহ ও দোয়ার সম্পূর্ণ সংগ্রহ তৈরি করতে অ্যাডমিন প্যানেল থেকে প্রামাণ্য উৎসসহ JSON ডেটা ইমপোর্ট করতে হবে।</div>
 </div>
 
 <!-- ========== 4. ADMISSION ========== -->
@@ -1609,6 +1700,7 @@ body[data-palette="white"] * {
         <button onclick="switchAdminTab('gallery')" data-atab="gallery" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-photo-film mr-1"></i>গ্যালারি</button>
         <button onclick="switchAdminTab('complaints')" data-atab="complaints" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-inbox mr-1"></i>অভিযোগ</button>
         <button onclick="switchAdminTab('notices')" data-atab="notices" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-bullhorn mr-1"></i>নোটিশ</button>
+        <button onclick="switchAdminTab('islamic')" data-atab="islamic" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-kaaba mr-1"></i>ইসলামিক</button>
         <button onclick="switchAdminTab('calendar')" data-atab="calendar" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-calendar-check mr-1"></i>ক্যালেন্ডার</button>
         <button onclick="switchAdminTab('diary')" data-atab="diary" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-book-open mr-1"></i>দৈনিক পড়া</button>
         <button onclick="switchAdminTab('attendance')" data-atab="attendance" class="tab-btn px-3 py-2 whitespace-nowrap text-slate-300"><i class="fa-solid fa-user-check mr-1"></i>উপস্থিতি</button>
@@ -1968,6 +2060,36 @@ body[data-palette="white"] * {
             <button onclick="backupAllData()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i> সম্পূর্ণ ডেটা JSON ডাউনলোড</button>
         </div>
     </div>
+
+    <div id="aTab_islamic" class="hidden space-y-4 admin-tab">
+        <div class="glass-card rounded-2xl p-5 space-y-3 border border-amber-400/30">
+            <h4 class="font-bold text-amber-300"><i class="fa-solid fa-moon mr-1"></i> রমজান সেটিংস</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><label>সম্ভাব্য ১ রমজানের তারিখ<input type="date" id="adminRamadanStartDate" class="module-input mt-1"></label><label>রমজান শুরুর তারিখের নোট<input type="text" id="adminRamadanDateNote" class="module-input mt-1" placeholder="চাঁদ দেখার ওপর নির্ভরশীল"></label></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"><label>সেহরির দোয়া/নির্দেশনা<textarea id="adminSuhoorText" rows="2" class="module-input mt-1"></textarea></label><label>ইফতারের দোয়া<textarea id="adminIftarText" rows="2" class="module-input mt-1"></textarea></label></div>
+            <button onclick="saveAdminRamadanSettings()" class="w-full rounded-xl bg-amber-400 py-2.5 text-xs font-bold text-emerald-950">রমজান সেটিংস সেভ ও অভিভাবকদের নোটিফাই</button>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="font-bold text-amber-300"><i class="fa-solid fa-clock mr-1"></i> দিনাজপুরের দৈনিক সেহরি ও ইফতার সময়</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"><label>তারিখ<input type="date" id="adminRamadanTimeDate" class="module-input mt-1"></label><label>সেহরির শেষ সময়<input type="time" id="adminSehriTime" class="module-input mt-1"></label><label>ইফতারের সময়<input type="time" id="adminIftarTime" class="module-input mt-1"></label></div>
+            <button onclick="saveAdminRamadanDailyTimes()" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white">সময় সেভ ও অভিভাবকদের জানাও</button><p class="text-[10px] text-slate-400">ইসলামিক ফাউন্ডেশনের দিনাজপুর জেলার প্রকাশিত সময়সূচি দেখে সময় লিখবেন। অটোমেটিক গণনাকে সরকারি সময় ধরে নেওয়া হবে না।</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="font-bold text-amber-300"><i class="fa-solid fa-database mr-1"></i> হাদিস / তাসবিহ / দোয়ার কনটেন্ট ইমপোর্ট</h4>
+            <label class="block text-xs text-slate-200">কনটেন্টের ধরন<select id="adminIslamicType" class="module-input mt-1"><option value="hadith">হাদিস</option><option value="tasbih">তাসবিহ</option><option value="dua">দোয়া</option></select></label>
+            <textarea id="adminIslamicJson" rows="8" class="module-input text-[11px]" placeholder='[ { "arabic":"...", "translation":"বাংলা অর্থ", "reference":"সহিহ বুখারি ...", "benefit":"..." } ]'></textarea>
+            <button onclick="importAdminIslamicContent()" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white">সর্বোচ্চ ৫০০টি কার্ড ইমপোর্ট করুন</button>
+            <p class="text-[10px] text-slate-400">হাদিসে translation ও reference, তাসবিহে arabic ও translation, দোয়ায় arabic, translation, benefit ও reference দিন। প্রতি বিভাগে সর্বোচ্চ ৫০০টি কার্ড রাখা যাবে। মনগড়া ফজিলত বা সূত্রবিহীন হাদিস প্রকাশ করবেন না।</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="text-xs text-slate-200">কার্ড খুঁজুন<input id="adminIslamicSearch" class="module-input mt-1" placeholder="শিরোনাম বা বাংলা অর্থ" oninput="adminIslamicPage=0;renderAdminIslamicContent()"></label><label class="text-xs text-slate-200">যে বিভাগ পরিচালনা করবেন<select id="adminIslamicManageType" class="module-input mt-1" onchange="adminIslamicPage=0;renderAdminIslamicContent()"><option value="hadith">হাদিস</option><option value="tasbih">তাসবিহ</option><option value="dua">দোয়া</option></select></label></div>
+            <div id="adminIslamicContentList" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h4 class="font-bold text-amber-300"><i class="fa-solid fa-bell mr-1"></i> অ্যাপ আপডেট নোটিফিকেশন</h4>
+            <input id="adminAppUpdateTitle" class="module-input" placeholder="আপডেটের শিরোনাম">
+            <textarea id="adminAppUpdateText" rows="3" class="module-input" placeholder="নতুন কী যুক্ত হয়েছে বা কী ঠিক করা হয়েছে লিখুন..."></textarea>
+            <button onclick="publishAppUpdate()" class="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white">সব অভিভাবককে আপডেট পাঠান</button>
+        </div>
+    </div>
+
 </div>
 
 </main>
@@ -1979,6 +2101,8 @@ body[data-palette="white"] * {
             <button onclick="showSection('publicView')" data-i18n="dockHome" class="hover:text-gold-400">হোম</button>
             <button onclick="showSection('admissionSection')" data-i18n="dockAdmission" class="hover:text-gold-400">ভর্তি</button>
             <button onclick="showSection('complaintSection')" data-i18n="dockComplaint" class="hover:text-gold-400">অভিযোগ</button>
+            <button onclick="showSection('quranSection')" class="hover:text-gold-400">কোরআন</button>
+            <button onclick="showSection('islamicSection')" class="hover:text-gold-400">ইসলামিক লাইব্রেরি</button>
             <button onclick="openActivePortalOrLogin()" data-i18n="dockLogin" class="hover:text-gold-400">লগইন</button>
             <button onclick="showSection('appSettingsSection')" data-i18n="navSettings" class="hover:text-gold-400">সেটিংস ও About</button>
         </div>
@@ -2606,6 +2730,20 @@ body[data-palette="white"] * {
     let fcmServiceWorkerRegistration = null;
     const FCM_VAPID_KEY = 'BASDmgN23fg03eBcm1Z9I4bknJiNlY7UyibaZguZAEQWZFBs6gCPUlt5BwCvAHCpgMHq1AbdkNA4H2ARy-705po';
     let guardianProvisionAuth = null;
+    let guardianComplaintRef = null;
+    let ramadanSettingsCache = { startDate: '2027-02-08', dateNote: 'সম্ভাব্য তারিখ; চাঁদ দেখার ওপর নির্ভরশীল' };
+    let ramadanDailyCache = {};
+    let islamicContentCache = { hadith: {}, tasbih: {}, dua: {} };
+    let islamicCardPages = { hadith: 0, tasbih: 0, dua: 0 };
+    let hadithCarouselIndex = 0;
+    let hadithCarouselTimer = null;
+    let hadithAutoPlay = true;
+    let tasbihCount = 0;
+    let tasbihTarget = 33;
+    let currentTasbihKey = '';
+    let quranReadingMode = 'arabic';
+    let quranTranslationsLoaded = false;
+    let adminIslamicPage = 0;
 
     function getGuardianProvisionAuth() {
         if (guardianProvisionAuth) return guardianProvisionAuth;
@@ -2971,6 +3109,8 @@ body[data-palette="white"] * {
         startLiveClock();
         loadFaqs();
         applyNamazValues(null);
+        renderRamadanCard();
+        setQuranReadingMode('arabic');
         hydrateCachedDataFirst();
         updateNetworkStatusUI(true);
         registerOfflineAppShellWorker();
@@ -3062,6 +3202,7 @@ body[data-palette="white"] * {
                             document.body.classList.remove('auth-locked');
                             initializeAuthenticatedCommonData();
                             setupNavAfterLogin(); showSection('guardianDashboard');
+                            loadGuardianComplaints();
                             if ('Notification' in window && Notification.permission === 'granted') registerGuardianFCM().then(initForegroundFCM).catch(() => {});
                         } catch (err) {
                             currentUserRole = null; currentUserId = null; currentGuardianStudentIds = [];
@@ -3077,8 +3218,10 @@ body[data-palette="white"] * {
                     activeNotificationRefs.forEach(ref => ref.off()); activeNotificationRefs = [];
                     notificationEntriesCache = [];
                     if (guardianNotifRef) { guardianNotifRef.off(); guardianNotifRef = null; }
+                    if (guardianComplaintRef) { guardianComplaintRef.off(); guardianComplaintRef = null; }
+                    if (window.ramadanTimesRef) { window.ramadanTimesRef.off(); window.ramadanTimesRef = null; window.ramadanTimesListenKey = null; }
                     if (window.activeGuardianStudentRef) { window.activeGuardianStudentRef.off(); window.activeGuardianStudentRef = null; }
-                    if (database) ['students','teachers','documents','complaints','notifications','guardianNotifications','guardianAccounts'].forEach(path => database.ref(path).off());
+                    if (database) ['students','teachers','documents','complaints','notifications','guardianNotifications','guardianAccounts','guardianComplaints','islamicSettings/ramadan','islamicContent','publicStats/complaintCount','ramadanTimes'].forEach(path => database.ref(path).off());
                     document.body.classList.add('auth-locked');
                     const loginErr = document.getElementById('loginError'); if (loginErr) loginErr.classList.add('hidden');
                     updateDockLoginLabel(); renderSavedAccounts(); showSection('loginSection');
@@ -3319,16 +3462,19 @@ body[data-palette="white"] * {
         listenEvents();
         initNewModules();
         loadAutomaticDinajpurNamaz();
+        listenPublicComplaintCount();
+        initIslamicModules();
     }
 
     // Section Switcher
     function showSection(sectionId) {
+        const guardianAllowedSections = ['guardianDashboard','appSettingsSection','loginSection','publicView','complaintSection','admissionSection','quranSection','islamicSection'];
         if (!currentUserRole && sectionId !== 'loginSection') sectionId = 'loginSection';
-        if (currentUserRole === 'guardian' && !['guardianDashboard','appSettingsSection','loginSection'].includes(sectionId)) sectionId = 'guardianDashboard';
+        if (currentUserRole === 'guardian' && !guardianAllowedSections.includes(sectionId)) sectionId = 'guardianDashboard';
         if (currentUserRole === 'admin' && sectionId === 'guardianDashboard') sectionId = 'adminDashboard';
         if (currentUserRole === 'admin' && sectionId === 'adminDashboard') switchAdminTab('overview');
         startLoading();
-        ['publicView', 'loginSection', 'complaintSection', 'guardianDashboard', 'adminDashboard', 'admissionSection', 'appSettingsSection'].forEach(id => {
+        ['publicView', 'loginSection', 'complaintSection', 'guardianDashboard', 'adminDashboard', 'admissionSection', 'appSettingsSection', 'quranSection', 'islamicSection'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
@@ -3341,11 +3487,15 @@ body[data-palette="white"] * {
             target.classList.add('tab-content');
         }
         if (sectionId === 'publicView') setActiveDock('home');
+        else if (sectionId === 'quranSection' || sectionId === 'islamicSection') setActiveDock('home');
         else if (sectionId === 'admissionSection') setActiveDock('admission');
         else if (sectionId === 'loginSection' || sectionId === 'guardianDashboard' || sectionId === 'adminDashboard') setActiveDock('login');
         else if (sectionId === 'complaintSection') setActiveDock('complaint');
         else if (sectionId === 'appSettingsSection') setActiveDock('settings');
 
+        if (sectionId === 'quranSection') initQuranReader();
+        if (sectionId === 'islamicSection') { renderAllIslamicContent(); applyTasbihSchedule(); }
+        if (sectionId === 'complaintSection' && currentUserRole === 'guardian') loadGuardianComplaints();
         setTimeout(finishLoading, 350);
     }
 
@@ -3415,7 +3565,8 @@ body[data-palette="white"] * {
             activeNotificationRefs.forEach(ref => ref.off()); activeNotificationRefs = [];
             notificationEntriesCache = []; authenticatedCommonDataReady = false;
             if (guardianNotifRef) { guardianNotifRef.off(); guardianNotifRef = null; }
-            if (database) ['students','teachers','documents','complaints','notifications','guardianNotifications','guardianAccounts'].forEach(path => database.ref(path).off());
+            if (guardianComplaintRef) { guardianComplaintRef.off(); guardianComplaintRef = null; }
+            if (database) ['students','teachers','documents','complaints','notifications','guardianNotifications','guardianAccounts','guardianComplaints','islamicSettings/ramadan','islamicContent','publicStats/complaintCount','ramadanTimes'].forEach(path => database.ref(path).off());
             document.body.classList.add('auth-locked');
             const role = document.getElementById('roleBadge'); if (role) role.classList.add('hidden');
             showSection('loginSection'); updateDockLoginLabel(); renderSavedAccounts();
@@ -4165,18 +4316,50 @@ body[data-palette="white"] * {
         const type = document.getElementById('complaintType').value;
         const details = document.getElementById('complaintDetails').value.trim();
         if (!name || !phone || !details) { finishLoading(); return showToast('সব তথ্য দিন', 'warning'); }
-        database.ref('complaints').push({
+        const user = auth && auth.currentUser;
+        if (currentUserRole !== 'guardian' || !user || !currentGuardianStudentIds.length) { finishLoading(); return showToast('অভিযোগ পাঠাতে অভিভাবক লগইন করুন', 'warning'); }
+        const child = window.currentGuardianStudentData || {};
+        const childId = currentUserId || currentGuardianStudentIds[0];
+        const complaintRef = database.ref('complaints').push();
+        const complaintKey = complaintRef.key;
+        const record = {
             name, phone, type, details, status: 'pending',
-            timestamp: new Date().toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' })
-        }).then(() => {
-            finishLoading();
-            playUniqueUiSound('success');
-            showToast('অভিযোগ জমা হয়েছে');
+            timestamp: new Date().toLocaleString('bn-BD', { timeZone: 'Asia/Dhaka' }),
+            ts: Date.now(), createdByUid: user.uid, studentId: childId,
+            studentIds: currentGuardianStudentIds.reduce((o, id) => (o[id] = true, o), {}),
+            guardianUsername: normalizeGuardianUsername((user.email || '').split('@')[0] || '')
+        };
+        const updates = {};
+        updates['complaints/' + complaintKey] = record;
+        updates['guardianComplaints/' + user.uid + '/' + complaintKey] = record;
+        database.ref().update(updates).then(() => {
+            finishLoading(); playUniqueUiSound('success'); showToast('অভিযোগ জমা হয়েছে। অ্যাডমিনের উত্তর এখানে দেখতে পারবেন।');
             ['complaintName', 'complaintPhone', 'complaintDetails'].forEach(x => { const e = document.getElementById(x); if (e) e.value = ''; });
-            pushNotification(`নতুন অভিযোগ: ${name}`);
-            showSection('publicView');
-        }).catch(() => { finishLoading(); showToast('সমস্যা', 'error'); });
+            loadGuardianComplaints(); showSection('complaintSection');
+        }).catch(err => { finishLoading(); showToast('অভিযোগ জমা হয়নি। Firebase Rules-এ complaints ও guardianComplaints লেখার অনুমতি পরীক্ষা করুন।', 'error'); console.warn(err); });
     }
+    function loadGuardianComplaints() {
+        if (!database || currentUserRole !== 'guardian' || !auth?.currentUser) return;
+        if (guardianComplaintRef) guardianComplaintRef.off();
+        guardianComplaintRef = database.ref('guardianComplaints/' + auth.currentUser.uid);
+        guardianComplaintRef.on('value', snap => {
+            const box = document.getElementById('myComplaintsList');
+            if (!box) return;
+            const data = snap.val() || {};
+            const entries = Object.entries(data).sort((a,b) => (b[1]?.ts || 0) - (a[1]?.ts || 0));
+            box.innerHTML = entries.length ? entries.map(([id,c]) => `<article class="rounded-xl border border-emerald-700 bg-emerald-950/60 p-3 space-y-1"><div class="flex justify-between gap-2"><b class="text-amber-200">${escapeHtml(c.type || 'অভিযোগ')}</b><span class="text-[10px] ${c.status === 'resolved' ? 'text-emerald-300' : 'text-amber-300'}">${c.status === 'resolved' ? 'সমাধান হয়েছে' : 'অপেক্ষমাণ'}</span></div><p class="text-slate-200">${escapeHtml(c.details || '')}</p><p class="text-[10px] text-slate-400">${escapeHtml(c.timestamp || '')}</p>${c.reply ? `<div class="rounded-lg bg-blue-900/30 p-2 text-xs text-blue-100"><b>মাদ্রাসার উত্তর:</b> ${escapeHtml(c.reply)}</div>` : '<p class="text-[10px] text-slate-400">অ্যাডমিনের উত্তর এলে এখানে দেখা যাবে।</p>'}</article>`).join('') : '<p class="text-center text-slate-400 py-3">এখনো কোনো অভিযোগ পাঠানো হয়নি।</p>';
+        }, err => { const box = document.getElementById('myComplaintsList'); if (box) box.innerHTML = '<p class="text-amber-200 text-xs">অভিযোগের অবস্থা পড়া যাচ্ছে না। Firebase Rules পরীক্ষা করুন।</p>'; console.warn(err); });
+    }
+
+    function listenPublicComplaintCount() {
+        if (!database) return;
+        database.ref('publicStats/complaintCount').on('value', snap => {
+            const n = Number(snap.val() || 0);
+            const el = document.getElementById('statComplaints');
+            if (el) el.innerText = toBengaliNumber(n);
+        });
+    }
+
     function fetchComplaintsForAdmin() {
         if (!database || currentUserRole !== 'admin') return;
         database.ref('complaints').on('value', snap => {
@@ -4186,6 +4369,8 @@ body[data-palette="white"] * {
             const count = Object.keys(data).length;
             const ccEl = document.getElementById('complaintCount'); if (ccEl) ccEl.innerText = toBengaliNumber(count) + 'টি';
             if (document.getElementById('admStatComplaints')) document.getElementById('admStatComplaints').innerText = toBengaliNumber(count);
+            if (document.getElementById('statComplaints')) document.getElementById('statComplaints').innerText = toBengaliNumber(count);
+            database.ref('publicStats/complaintCount').set(count).catch(err => console.warn('Public complaint count rules:', err));
             container.innerHTML = '';
             if (count === 0) { container.innerHTML = '<p class="text-slate-400 text-center py-4">কোনো অভিযোগ নেই</p>'; return; }
             Object.entries(data).reverse().forEach(([k, item]) => {
@@ -4210,15 +4395,19 @@ body[data-palette="white"] * {
             });
         });
     }
-    function replyComplaint(id) {
+    async function replyComplaint(id) {
         if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন অভিযোগের উত্তর দিতে পারবেন', 'error');
         const inp = document.getElementById('reply_' + id);
         if (!inp || !inp.value.trim()) return;
-        database.ref('complaints/' + id).update({ reply: inp.value.trim(), status: 'resolved' })
-            .then(() => {
-                playUniqueUiSound('success');
-                showToast('রিপ্লাই পাঠানো হয়েছে');
-            });
+        try {
+            const snap = await database.ref('complaints/' + id).once('value');
+            const complaint = snap.val() || {};
+            const reply = inp.value.trim();
+            await database.ref('complaints/' + id).update({ reply, status: 'resolved', repliedAt: Date.now() });
+            if (complaint.createdByUid) await database.ref(`guardianComplaints/${complaint.createdByUid}/${id}`).update({ reply, status: 'resolved', repliedAt: Date.now() });
+            if (complaint.studentId) pushStudentNotification(complaint.studentId, 'অভিযোগের উত্তর এসেছে', 'আপনার পাঠানো অভিযোগের উত্তর দেওয়া হয়েছে। অভিযোগ বক্সে দেখুন।');
+            playUniqueUiSound('success'); showToast('রিপ্লাই পাঠানো হয়েছে');
+        } catch (err) { showToast('উত্তর পাঠানো যায়নি। Rules পরীক্ষা করুন।', 'error'); console.warn(err); }
     }
     async function deleteComplaint(id) {
         if (!database || currentUserRole !== 'admin') return showToast('শুধু অ্যাডমিন অভিযোগ মুছতে পারবেন', 'error');
@@ -4841,6 +5030,7 @@ body[data-palette="white"] * {
         if (tabName === 'overview') setTimeout(renderOverviewCharts, 100);
         if (tabName === 'diary') loadDiaryEditor();
         if (tabName === 'attendance') loadAttendanceEditor();
+        if (tabName === 'islamic') { populateRamadanAdminFields(); renderAdminIslamicContent(); }
     }
 
     // CSV & JSON Exports
@@ -5126,6 +5316,259 @@ body[data-palette="white"] * {
         });
     }
 
+
+    // ================= ISLAMIC MODULES: RAMADAN / HADITH / TASBIH / DUA / QURAN =================
+    const DEFAULT_ISLAMIC_CARDS = {
+        hadith: {
+            starter1: { arabic:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ', translation:'তোমাদের মধ্যে সর্বোত্তম সে, যে কুরআন শেখে এবং অন্যকে শেখায়।', reference:'সহিহ আল-বুখারি, ৫০২৭' },
+            starter2: { arabic:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ', translation:'নিশ্চয়ই কাজের ফলাফল নিয়তের ওপর নির্ভরশীল।', reference:'সহিহ আল-বুখারি, ১' },
+            starter3: { arabic:'الدِّينُ النَّصِيحَةُ', translation:'দ্বীন হলো আন্তরিক কল্যাণকামিতা ও নসিহত।', reference:'সহিহ মুসলিম, ৫৫' }
+        },
+        tasbih: {
+            morning1: { arabic:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', translation:'আল্লাহ পবিত্র; তাঁরই প্রশংসা।', count:100, schedule:'morning', reference:'সহিহ আল-বুখারি, ৬৪০৫' },
+            morning2: { arabic:'أَسْتَغْفِرُ اللَّهَ', translation:'আমি আল্লাহর কাছে ক্ষমা প্রার্থনা করছি।', count:100, schedule:'morning', reference:'সাধারণ ইস্তিগফার' },
+            afterAsr1: { arabic:'سُبْحَانَ اللَّهِ', translation:'আল্লাহ পবিত্র।', count:33, schedule:'afterAsr', reference:'সহিহ মুসলিম, ৫৯৭' },
+            evening1: { arabic:'الْحَمْدُ لِلَّهِ', translation:'সকল প্রশংসা আল্লাহর জন্য।', count:33, schedule:'evening', reference:'সহিহ মুসলিম, ৫৯৭' }
+        },
+        dua: {
+            dua1: { arabic:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', translation:'হে আমাদের রব! দুনিয়াতে কল্যাণ দিন, আখিরাতেও কল্যাণ দিন এবং আগুনের শাস্তি থেকে রক্ষা করুন।', benefit:'দুনিয়া ও আখিরাতের কল্যাণ চাওয়ার কুরআনি দোয়া।', reference:'আল-কুরআন, ২:২০১' },
+            dua2: { arabic:'رَبِّ زِدْنِي عِلْمًا', translation:'হে আমার রব! আমার জ্ঞান বৃদ্ধি করে দিন।', benefit:'উপকারী জ্ঞান বৃদ্ধির দোয়া।', reference:'আল-কুরআন, ২০:১১৪' },
+            dua3: { arabic:'بِسْمِ اللَّهِ', translation:'আল্লাহর নামে।', benefit:'খাবার শুরুতে আল্লাহর নাম নেওয়ার শিক্ষা।', reference:'সহিহ আল-বুখারি, ৫৩৭৬' }
+        }
+    };
+    const DEFAULT_RAMADAN_START = '2027-02-08'; // Tentative calendar date; local moon-sighting announcement takes precedence.
+    const DEFAULT_SUHOOR_TEXT = 'সেহরির জন্য নির্দিষ্ট কোনো সহিহ বাক্য বাধ্যতামূলক নয়। রোজার নিয়ত অন্তরের সংকল্প; খাবার শুরুতে بِسْمِ اللَّهِ বলুন।';
+    const DEFAULT_IFTAR_TEXT = 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ — পিপাসা দূর হলো, শিরা-উপশিরা সিক্ত হলো এবং ইনশাআল্লাহ সওয়াব সাব্যস্ত হলো। (সুনান আবু দাউদ ২৩৫৭)';
+    function objectEntriesSafe(value) { return value && typeof value === 'object' ? Object.entries(value) : []; }
+    function currentDhakaDateKey() { return new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Dhaka', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); }
+    function formatTimeBn(value) {
+        if (!value) return '';
+        const parts = String(value).split(':');
+        if (parts.length < 2) return toBengaliNumber(value);
+        let h = Number(parts[0]), m = Number(parts[1]);
+        if (!Number.isFinite(h) || !Number.isFinite(m)) return toBengaliNumber(value);
+        const suffix = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12;
+        return `${toBengaliNumber(h)}:${toBengaliNumber(String(m).padStart(2,'0'))} ${suffix}`;
+    }
+    function dateInDhakaNow() {
+        const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+        return parts;
+    }
+    function initIslamicModules() {
+        if (!database || currentUserRole !== 'admin' && currentUserRole !== 'guardian') return;
+        database.ref('islamicSettings/ramadan').on('value', snap => {
+            ramadanSettingsCache = { ...ramadanSettingsCache, ...(snap.val() || {}) };
+            renderRamadanCard(); populateRamadanAdminFields();
+        });
+        database.ref('islamicContent').on('value', snap => {
+            const data = snap.val() || {};
+            ['hadith','tasbih','dua'].forEach(type => { islamicContentCache[type] = data[type] || {}; });
+            renderAllIslamicContent(); renderAdminIslamicContent();
+        });
+        listenTodayRamadanTimes();
+        if (currentUserRole === 'admin') populateRamadanAdminFields();
+        renderRamadanCard(); renderAllIslamicContent();
+        if (!window.ramadanTicker) window.ramadanTicker = setInterval(renderRamadanCard, 1000);
+    }
+    function listenTodayRamadanTimes() {
+        if (!database || !currentUserRole) return;
+        const key = dateInDhakaNow();
+        if (window.ramadanTimesListenKey === key) return;
+        if (window.ramadanTimesRef) window.ramadanTimesRef.off();
+        window.ramadanTimesListenKey = key;
+        window.ramadanTimesRef = database.ref('ramadanTimes/' + key);
+        window.ramadanTimesRef.on('value', snap => {
+            ramadanDailyCache = snap.val() || {};
+            updateRamadanDailyTimes();
+            if (currentUserRole === 'admin') populateRamadanAdminFields();
+        });
+    }
+    function renderRamadanCard() {
+        const start = ramadanSettingsCache.startDate || DEFAULT_RAMADAN_START;
+        const startDate = new Date(start + 'T00:00:00+06:00');
+        const now = new Date();
+        let delta = Math.max(0, startDate.getTime() - now.getTime());
+        const mEl = document.getElementById('ramadanMonths');
+        if (!mEl) return;
+        if (now.getTime() >= startDate.getTime()) {
+            const day = Math.floor((now.getTime() - startDate.getTime()) / 86400000) + 1;
+            const label = day <= 10 ? 'রহমত' : day <= 20 ? 'মাগফিরাত' : day <= 30 ? 'নাজাত' : 'রমজান পরবর্তী';
+            const st = document.getElementById('ramadanStatusText'); if (st) st.innerText = day <= 30 ? `আজ রমজানের ${toBengaliNumber(day)}তম দিন • ${label} দশক` : 'রমজান শেষ হয়েছে; পরবর্তী রমজানের তারিখ অ্যাডমিন আপডেট করবেন।';
+            ['ramadanMonths','ramadanDays','ramadanHours','ramadanMinutes','ramadanSeconds'].forEach(id => { const el=document.getElementById(id); if(el) el.innerText='০'; });
+        } else {
+            let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds());
+            let months = 0;
+            while (months < 24) { const next = new Date(cursor); next.setMonth(next.getMonth()+1); if (next.getTime() > startDate.getTime()) break; cursor=next; months++; }
+            const remaining = Math.max(0, startDate.getTime()-cursor.getTime());
+            const days = Math.floor(remaining/86400000); const hours=Math.floor((remaining%86400000)/3600000); const minutes=Math.floor((remaining%3600000)/60000); const seconds=Math.floor((remaining%60000)/1000);
+            const vals = {ramadanMonths:months,ramadanDays:days,ramadanHours:String(hours).padStart(2,'0'),ramadanMinutes:String(minutes).padStart(2,'0'),ramadanSeconds:String(seconds).padStart(2,'0')};
+            Object.entries(vals).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.innerText=toBengaliNumber(v);});
+            const st=document.getElementById('ramadanStatusText'); if(st) st.innerText=`সম্ভাব্য ১ রমজান: ${new Intl.DateTimeFormat('bn-BD',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Dhaka'}).format(startDate)} • ${ramadanSettingsCache.dateNote || 'চাঁদ দেখার ওপর নির্ভরশীল'}`;
+        }
+        const su=document.getElementById('ramadanSuhoorText'); if(su && ramadanSettingsCache.suhoorText) su.innerText=ramadanSettingsCache.suhoorText;
+        const ift=document.getElementById('ramadanIftarText'); if(ift && ramadanSettingsCache.iftarText) ift.innerText=ramadanSettingsCache.iftarText;
+        listenTodayRamadanTimes();
+        updateRamadanDailyTimes();
+    }
+    function updateRamadanDailyTimes() {
+        const sehri=document.getElementById('ramadanSehriTime'), iftar=document.getElementById('ramadanIftarTime');
+        if (!sehri || !iftar) return;
+        const fallbackSehri=document.getElementById('namazFajr')?.innerText || '';
+        const fallbackIftar=document.getElementById('namazMaghrib')?.innerText || '';
+        sehri.innerText=ramadanDailyCache.sehri ? formatTimeBn(ramadanDailyCache.sehri) : (fallbackSehri || 'অ্যাডমিনের অপেক্ষায়');
+        iftar.innerText=ramadanDailyCache.iftar ? formatTimeBn(ramadanDailyCache.iftar) : (fallbackIftar || 'অ্যাডমিনের অপেক্ষায়');
+        const source=document.getElementById('ramadanTimeSource');
+        if(source) source.innerText=ramadanDailyCache.sehri && ramadanDailyCache.iftar ? 'অ্যাডমিন যাচাইকৃত দিনাজপুরের সময়সূচি • ' + (ramadanDailyCache.source || 'সময় অ্যাডমিন সংরক্ষণ করেছেন') : 'স্বয়ংক্রিয় নামাজের সময় শুধু আনুমানিক সহায়ক তথ্য; ইসলামিক ফাউন্ডেশনের দিনাজপুরের প্রকাশিত সময়সূচি মিলিয়ে নিন। অ্যাডমিন যাচাই করে সঠিক সময় প্রকাশ করবেন।';
+    }
+    function populateRamadanAdminFields() {
+        const set=(id,v)=>{const el=document.getElementById(id);if(el && v!==undefined && v!==null)el.value=v;};
+        set('adminRamadanStartDate',ramadanSettingsCache.startDate || DEFAULT_RAMADAN_START);
+        set('adminRamadanDateNote',ramadanSettingsCache.dateNote || 'সম্ভাব্য তারিখ; চাঁদ দেখার ওপর নির্ভরশীল');
+        set('adminSuhoorText',ramadanSettingsCache.suhoorText || DEFAULT_SUHOOR_TEXT);
+        set('adminIftarText',ramadanSettingsCache.iftarText || DEFAULT_IFTAR_TEXT);
+        set('adminRamadanTimeDate',dateInDhakaNow());
+        if (ramadanDailyCache.sehri) set('adminSehriTime',ramadanDailyCache.sehri);
+        if (ramadanDailyCache.iftar) set('adminIftarTime',ramadanDailyCache.iftar);
+    }
+    async function saveAdminRamadanSettings() {
+        if (!database || currentUserRole!=='admin') return showToast('শুধু অ্যাডমিন রমজান সেটিংস বদলাতে পারবেন','error');
+        const data={startDate:document.getElementById('adminRamadanStartDate')?.value || DEFAULT_RAMADAN_START,dateNote:document.getElementById('adminRamadanDateNote')?.value.trim() || 'চাঁদ দেখার ওপর নির্ভরশীল',suhoorText:document.getElementById('adminSuhoorText')?.value.trim() || DEFAULT_SUHOOR_TEXT,iftarText:document.getElementById('adminIftarText')?.value.trim() || DEFAULT_IFTAR_TEXT,updatedAt:Date.now()};
+        try { await database.ref('islamicSettings/ramadan').update(data); ramadanSettingsCache={...ramadanSettingsCache,...data}; renderRamadanCard(); pushNotification('রমজানের তারিখ ও দোয়ার তথ্য আপডেট করা হয়েছে।'); showToast('রমজান সেটিংস সেভ হয়েছে'); }
+        catch(err){showToast('সেভ হয়নি। Firebase Rules পরীক্ষা করুন।','error');console.warn(err);}
+    }
+    async function saveAdminRamadanDailyTimes() {
+        if (!database || currentUserRole!=='admin') return showToast('শুধু অ্যাডমিন সময়সূচি বদলাতে পারবেন','error');
+        const date=document.getElementById('adminRamadanTimeDate')?.value, sehri=document.getElementById('adminSehriTime')?.value, iftar=document.getElementById('adminIftarTime')?.value;
+        if(!date || !sehri || !iftar) return showToast('তারিখ, সেহরি ও ইফতারের সময় দিন','warning');
+        try { await database.ref('ramadanTimes/'+date).set({sehri,iftar,source:'Islamic Foundation Dinajpur — admin verified',updatedAt:Date.now(),updatedBy:auth?.currentUser?.uid || 'admin'}); if(date===dateInDhakaNow()){ramadanDailyCache={sehri,iftar,source:'Islamic Foundation Dinajpur — admin verified'};updateRamadanDailyTimes();} pushNotification(`${date} তারিখের সেহরি ও ইফতারের সময় হালনাগাদ হয়েছে।`); showToast('সময়সূচি সেভ হয়েছে এবং অভিভাবকদের নোটিফিকেশন পাঠানো হয়েছে'); }
+        catch(err){showToast('সময় সেভ হয়নি। Firebase Rules পরীক্ষা করুন।','error');console.warn(err);}
+    }
+    function getIslamicArray(type) {
+        const source=objectEntriesSafe(islamicContentCache[type]);
+        const entries=source.length ? source : objectEntriesSafe(DEFAULT_ISLAMIC_CARDS[type]);
+        return entries.map(([key,item])=>({key,...(item||{})}));
+    }
+    function renderAllIslamicContent() {
+        renderHadithCarousel(); ['hadith','tasbih','dua'].forEach(renderIslamicCollection); populateTasbihOptions(); renderAdminIslamicContent();
+    }
+    function showIslamicLibraryTab(type) {
+        ['hadith','tasbih','dua'].forEach(t=>{const pane=document.getElementById('islamic'+t[0].toUpperCase()+t.slice(1)+'Pane');if(pane)pane.classList.toggle('hidden',t!==type);});
+        document.querySelectorAll('[data-islamic-tab]').forEach(b=>b.classList.toggle('option-pill-active',b.dataset.islamicTab===type));
+        if(type==='tasbih') applyTasbihSchedule();
+    }
+    function renderHadithCarousel() {
+        const items=getIslamicArray('hadith');
+        if(!items.length)return;
+        hadithCarouselIndex=((hadithCarouselIndex%items.length)+items.length)%items.length;
+        const item=items[hadithCarouselIndex];
+        const set=(id,v)=>{const el=document.getElementById(id);if(el)el.innerText=v||'';};
+        set('hadithCarouselArabic',item.arabic||''); set('hadithCarouselText',item.translation||item.text||''); set('hadithCarouselReference',item.reference ? '— '+item.reference : 'সূত্র যোগ করা হয়নি'); set('hadithCarouselNumber',`${toBengaliNumber(hadithCarouselIndex+1)} / ${toBengaliNumber(items.length)} • লক্ষ্য ৫০০`);
+        if(hadithAutoPlay && !hadithCarouselTimer) hadithCarouselTimer=setInterval(()=>showHadithCard(1),2500);
+    }
+    function showHadithCard(delta) { const n=getIslamicArray('hadith').length; if(!n)return; hadithCarouselIndex=(hadithCarouselIndex+delta+n)%n;renderHadithCarousel(); }
+    function toggleHadithAutoPlay() {
+        hadithAutoPlay=!hadithAutoPlay;
+        if(hadithCarouselTimer){clearInterval(hadithCarouselTimer);hadithCarouselTimer=null;}
+        const b=document.getElementById('hadithAutoPlayBtn');if(b)b.innerText=hadithAutoPlay?'অটো চালু':'অটো বন্ধ';
+        if(hadithAutoPlay)renderHadithCarousel();
+    }
+    function renderIslamicCollection(type) {
+        const items=getIslamicArray(type), page=Math.max(0,islamicCardPages[type]||0), start=page*10, pageItems=items.slice(start,start+10);
+        const container=document.getElementById(type==='hadith'?'hadithLibraryList':type==='tasbih'?'tasbihLibraryList':'duaLibraryList'); if(!container)return;
+        container.innerHTML=pageItems.map(item=>{
+            const head=item.title || (type==='hadith'?'হাদিস':type==='tasbih'?'যিকির':'দোয়া');
+            return `<article class="glass-card rounded-xl p-3 space-y-2 border border-emerald-700/50"><h4 class="font-bold text-amber-200 text-xs">${escapeHtml(head)}</h4>${item.arabic?`<p lang="ar" dir="rtl" class="quran-arabic text-right text-lg text-amber-100">${escapeHtml(item.arabic)}</p>`:''}<p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(item.translation||item.text||'')}</p>${item.benefit?`<p class="text-[11px] text-emerald-200">ফজিলত/উপকারিতা: ${escapeHtml(item.benefit)}</p>`:''}<div class="flex flex-wrap justify-between gap-2"><small class="text-[10px] text-slate-400">${escapeHtml(item.reference||'সূত্র উল্লেখ নেই')}</small>${type==='tasbih'?`<button onclick="showIslamicLibraryTab('tasbih');selectTasbihCard('${escapeHtml(item.key)}')" class="rounded-lg bg-emerald-600 px-2 py-1 text-[10px] text-white">গণনা করুন</button>`:''}</div></article>`;
+        }).join('') || '<div class="glass-card p-4 rounded-xl text-xs text-slate-400">এখনো কোনো কার্ড যুক্ত হয়নি। অ্যাডমিন যাচাইকৃত তথ্য যোগ করবেন।</div>';
+        const pageLabel=document.getElementById(type+'PageLabel');if(pageLabel)pageLabel.innerText=`${toBengaliNumber(items.length?start+1:0)}–${toBengaliNumber(Math.min(start+10,items.length))} / ${toBengaliNumber(items.length)} (৫০০ লক্ষ্য)`;
+        const prev=document.querySelector(`button[onclick="changeIslamicPage('${type}',-1)"]`), next=document.querySelector(`button[onclick="changeIslamicPage('${type}',1)"]`);if(prev)prev.disabled=page<=0;if(next)next.disabled=start+10>=items.length;
+    }
+    function changeIslamicPage(type,delta) { const total=getIslamicArray(type).length;const max=Math.max(0,Math.ceil(total/10)-1);islamicCardPages[type]=Math.min(max,Math.max(0,(islamicCardPages[type]||0)+delta));renderIslamicCollection(type); }
+    function populateTasbihOptions() {
+        const sel=document.getElementById('tasbihSelect');if(!sel)return;const items=getIslamicArray('tasbih');const old=sel.value;
+        sel.innerHTML=items.map((x,i)=>`<option value="${escapeHtml(x.key)}">${escapeHtml(x.title||x.translation||('যিকির '+(i+1)))}</option>`).join('');
+        if(old && items.some(x=>x.key===old))sel.value=old;
+        if(!currentTasbihKey && items.length)currentTasbihKey=items[0].key;
+        if(items.length){sel.value=currentTasbihKey;selectTasbihFromDropdown();}
+    }
+    function selectTasbihFromDropdown() { const key=document.getElementById('tasbihSelect')?.value;const item=getIslamicArray('tasbih').find(x=>x.key===key);if(!item)return;currentTasbihKey=key;document.getElementById('tasbihArabic').innerText=item.arabic||'';document.getElementById('tasbihMeaning').innerText=item.translation||item.text||'';if(item.count && !document.getElementById('tasbihTargetSelect')?.dataset.userChanged){tasbihTarget=Number(item.count)||33;const target=document.getElementById('tasbihTargetSelect');if(target)target.value=String(tasbihTarget);}loadTasbihCount(); }
+    function selectTasbihCard(key) { const sel=document.getElementById('tasbihSelect');if(sel){sel.value=key;selectTasbihFromDropdown();} }
+    function tasbihStorageKey() { const who=auth?.currentUser?.uid || 'device';return `annoor_tasbih_${who}_${currentDhakaDateKey()}_${currentTasbihKey}`; }
+    function loadTasbihCount() { try{tasbihCount=Number(localStorage.getItem(tasbihStorageKey())||0)||0;}catch(_){tasbihCount=0;}updateTasbihCounter(); }
+    function updateTasbihCounter() { const c=document.getElementById('tasbihCountDisplay'),t=document.getElementById('tasbihTargetDisplay');if(c)c.innerText=toBengaliNumber(tasbihCount);if(t)t.innerText=`লক্ষ্য: ${toBengaliNumber(tasbihTarget)}`; }
+    function incrementTasbih() { tasbihCount++;try{localStorage.setItem(tasbihStorageKey(),String(tasbihCount));}catch(_){}updateTasbihCounter();const msg=document.getElementById('tasbihCompleteMsg');if(msg)msg.innerText=tasbihCount>=tasbihTarget?'আলহামদুলিল্লাহ! নির্ধারিত গণনা পূর্ণ হয়েছে।':''; }
+    function resetTasbih() { tasbihCount=0;try{localStorage.removeItem(tasbihStorageKey());}catch(_){}updateTasbihCounter();const msg=document.getElementById('tasbihCompleteMsg');if(msg)msg.innerText='গণনা নতুন করে শুরু হয়েছে।'; }
+    function changeTasbihTarget() { const sel=document.getElementById('tasbihTargetSelect');if(!sel)return;sel.dataset.userChanged='1';const custom=document.getElementById('tasbihCustomTarget');if(sel.value==='custom'){custom?.classList.remove('hidden');if(custom?.value)applyCustomTasbihTarget();}else{custom?.classList.add('hidden');tasbihTarget=Number(sel.value)||33;updateTasbihCounter();} }
+    function applyCustomTasbihTarget() { const n=Number(document.getElementById('tasbihCustomTarget')?.value);if(!Number.isInteger(n)||n<1||n>100000)return showToast('১ থেকে ১,০০,০০০ এর মধ্যে সংখ্যা দিন','warning');tasbihTarget=n;updateTasbihCounter(); }
+    function applyTasbihSchedule() {
+        const hour=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dhaka',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
+        let schedule=hour<12?'morning':hour<18?'afterAsr':'evening';
+        const label=schedule==='morning'?'সকালের যিকির':schedule==='afterAsr'?'আসরের পরের যিকির':'মাগরিব ও এশার পরের যিকির';
+        const title=document.getElementById('tasbihTimeLabel'),hint=document.getElementById('tasbihTimeHint');if(title)title.innerText=label;if(hint)hint.innerText='সময় অনুযায়ী প্রস্তাবিত যিকির। নিজের পছন্দের যিকিরও নির্বাচন করতে পারবেন।';
+        const item=getIslamicArray('tasbih').find(x=>x.schedule===schedule) || getIslamicArray('tasbih')[0];if(item)selectTasbihCard(item.key);
+    }
+    function renderAdminIslamicContent() {
+        const box=document.getElementById('adminIslamicContentList');if(!box || currentUserRole!=='admin')return;
+        const type=document.getElementById('adminIslamicManageType')?.value || 'hadith';
+        const all=objectEntriesSafe(islamicContentCache[type]);
+        const needle=(document.getElementById('adminIslamicSearch')?.value || '').trim().toLowerCase();
+        const filtered=needle?all.filter(([key,item])=>`${key} ${item?.title||''} ${item?.translation||''} ${item?.text||''} ${item?.reference||''}`.toLowerCase().includes(needle)):all;
+        const perPage=20,maxPage=Math.max(0,Math.ceil(filtered.length/perPage)-1);adminIslamicPage=Math.min(adminIslamicPage,maxPage);
+        const visible=filtered.slice(adminIslamicPage*perPage,(adminIslamicPage+1)*perPage);
+        const label=type==='hadith'?'হাদিস':type==='tasbih'?'তাসবিহ':'দোয়া';
+        box.innerHTML=`<div class="rounded-xl border border-emerald-700 bg-emerald-950/60 p-3"><b class="text-amber-200">${label}: ${toBengaliNumber(all.length)}টি / ৫০০</b><div class="mt-2 space-y-2">${visible.map(([key,item])=>`<div class="flex items-center justify-between gap-2 border-b border-emerald-800/60 pb-2"><span class="min-w-0 truncate text-slate-300">${escapeHtml(item.title||item.translation||item.text||key)}</span><span class="flex shrink-0 gap-2"><button onclick="editIslamicCard('${type}','${escapeHtml(key)}')" class="text-sky-300">সম্পাদনা</button><button onclick="deleteIslamicCard('${type}','${escapeHtml(key)}')" class="text-red-300">মুছুন</button></span></div>`).join('') || '<p class="text-slate-400 py-2">এই বিভাগে মিলে এমন কোনো কার্ড নেই।</p>'}</div><div class="mt-3 flex items-center justify-between"><button onclick="changeAdminIslamicPage(-1)" ${adminIslamicPage<=0?'disabled':''} class="rounded-lg border border-slate-500/40 px-3 py-1.5 disabled:opacity-40">আগের</button><span class="text-[10px] text-slate-400">${toBengaliNumber(filtered.length?adminIslamicPage*perPage+1:0)}–${toBengaliNumber(Math.min((adminIslamicPage+1)*perPage,filtered.length))} / ${toBengaliNumber(filtered.length)}</span><button onclick="changeAdminIslamicPage(1)" ${adminIslamicPage>=maxPage?'disabled':''} class="rounded-lg border border-slate-500/40 px-3 py-1.5 disabled:opacity-40">পরের</button></div></div>`;
+    }
+    function changeAdminIslamicPage(delta) { adminIslamicPage=Math.max(0,adminIslamicPage+delta);renderAdminIslamicContent(); }
+    async function importAdminIslamicContent() {
+        if(!database || currentUserRole!=='admin')return showToast('শুধু অ্যাডমিন কনটেন্ট ইমপোর্ট করতে পারবেন','error');
+        const type=document.getElementById('adminIslamicType')?.value,raw=document.getElementById('adminIslamicJson')?.value.trim();if(!raw)return showToast('JSON ডেটা পেস্ট করুন','warning');
+        let arr;try{arr=JSON.parse(raw);}catch(_){return showToast('JSON ফরম্যাট সঠিক নয়','error');}
+        if(!Array.isArray(arr)||!arr.length||arr.length>500)return showToast('একবারে ১–৫০০টি কার্ডের JSON Array দিন','warning');
+        const existingCount=objectEntriesSafe(islamicContentCache[type]).length; if(existingCount+arr.length>500)return showToast(`এই বিভাগে সর্বোচ্চ ৫০০টি কার্ড রাখা যাবে। বর্তমানে ${existingCount}টি আছে।`,'warning');
+        const valid=arr.every(x=>x && typeof x==='object' && typeof x.arabic==='string' && (typeof x.translation==='string'||typeof x.text==='string') && (type!=='hadith'||typeof x.reference==='string') && (type!=='dua'||(typeof x.reference==='string'&&typeof x.benefit==='string')));
+        if(!valid)return showToast('প্রতিটি কার্ডে আরবি, বাংলা অর্থ এবং প্রয়োজনীয় রেফারেন্স/ফজিলত দিন','error');
+        try{const updates={};arr.forEach(item=>{const key=database.ref(`islamicContent/${type}`).push().key;updates[`islamicContent/${type}/${key}`]={...item,createdAt:Date.now()};});await database.ref().update(updates);document.getElementById('adminIslamicJson').value='';pushNotification(`${type==='hadith'?'হাদিস':type==='tasbih'?'তাসবিহ':'দোয়া'} লাইব্রেরিতে ${arr.length}টি নতুন কার্ড যুক্ত হয়েছে।`);showToast(`${arr.length}টি কার্ড সংরক্ষণ হয়েছে`);}catch(err){showToast('ইমপোর্ট হয়নি। Firebase Rules পরীক্ষা করুন।','error');console.warn(err);}
+    }
+    async function editIslamicCard(type,key) { if(currentUserRole!=='admin')return;const item=islamicContentCache[type]?.[key];if(!item)return;const raw=prompt('কার্ডটি JSON আকারে সম্পাদনা করুন:',JSON.stringify(item,null,2));if(raw===null)return;let data;try{data=JSON.parse(raw);}catch(_){return showToast('JSON সঠিক নয়','error');}if(!data || typeof data!=='object' || !data.arabic || !(data.translation||data.text))return showToast('আরবি ও বাংলা অর্থ আবশ্যক','warning');try{await database.ref(`islamicContent/${type}/${key}`).set(data);pushNotification('ইসলামিক লাইব্রেরির একটি কার্ড সম্পাদনা করা হয়েছে।');showToast('কার্ড আপডেট হয়েছে');}catch(err){showToast('কার্ড আপডেট হয়নি','error');}}
+    async function deleteIslamicCard(type,key) { if(!database||currentUserRole!=='admin')return; if(!await swalConfirm('কার্ড মুছবেন?','এই ইসলামিক কার্ডটি স্থায়ীভাবে মুছে যাবে।'))return;try{await database.ref(`islamicContent/${type}/${key}`).remove();pushNotification('ইসলামিক লাইব্রেরি থেকে একটি কার্ড সরানো হয়েছে।');showToast('কার্ড মুছে ফেলা হয়েছে');}catch(err){showToast('কার্ড মুছতে পারিনি','error');}}
+    async function publishAppUpdate() { if(!database||currentUserRole!=='admin')return showToast('শুধু অ্যাডমিন আপডেট প্রকাশ করতে পারবেন','error');const title=document.getElementById('adminAppUpdateTitle')?.value.trim(),msg=document.getElementById('adminAppUpdateText')?.value.trim();if(!title||!msg)return showToast('শিরোনাম ও আপডেটের বিবরণ লিখুন','warning');try{await database.ref('appUpdates').push({title,message:msg,version:'1.1.0',ts:Date.now()});pushNotification(`অ্যাপ আপডেট: ${title} — ${msg}`);document.getElementById('adminAppUpdateTitle').value='';document.getElementById('adminAppUpdateText').value='';showToast('সব অভিভাবকের কাছে আপডেট নোটিফিকেশন পাঠানো হয়েছে');}catch(err){showToast('আপডেট প্রকাশ হয়নি','error');}}
+
+    // Quran reader uses Quran text and translation editions from AlQuran Cloud.
+    async function initQuranReader() {
+        const status=document.getElementById('quranApiStatus');if(!status)return;
+        if(!document.getElementById('quranSurahSelect')?.options.length){
+            status.innerText='সূরা ও অনুবাদের তালিকা লোড হচ্ছে...';
+            try{
+                const [surahRes,editionRes]=await Promise.all([fetch('https://api.alquran.cloud/v1/surah'),fetch('https://api.alquran.cloud/v1/edition?format=text&type=translation&language=bn')]);
+                if(!surahRes.ok)throw new Error('সূরা তালিকা লোড হয়নি');const surahJson=await surahRes.json();
+                const surahSel=document.getElementById('quranSurahSelect');if(surahSel)surahSel.innerHTML=(surahJson.data||[]).map(x=>`<option value="${x.number}">${toBengaliNumber(x.number)}. ${escapeHtml(x.name)} — ${escapeHtml(x.englishName)}</option>`).join('');
+                const juzSel=document.getElementById('quranJuzSelect');if(juzSel)juzSel.innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">পারা ${toBengaliNumber(i+1)}</option>`).join('');
+                const pageSel=document.getElementById('quranPageSelect');if(pageSel)pageSel.innerHTML=Array.from({length:604},(_,i)=>`<option value="${i+1}">পৃষ্ঠা ${toBengaliNumber(i+1)}</option>`).join('');
+                const editions=editionRes.ok?(await editionRes.json()).data||[]:[];const trans=document.getElementById('quranTranslationSelect');if(trans){trans.innerHTML='';if(editions.length){editions.forEach(ed=>{const o=document.createElement('option');o.value=ed.identifier;o.textContent=`${ed.name} — ${ed.englishName || ed.identifier}`;trans.appendChild(o);});}else trans.innerHTML='<option value="bn.bengali">বাংলা অনুবাদ (ডিফল্ট)</option>';if(![...trans.options].some(o=>o.value==='bn.bengali')){const fallback=document.createElement('option');fallback.value='bn.bengali';fallback.textContent='বাংলা অনুবাদ (ডিফল্ট)';trans.insertBefore(fallback,trans.firstChild);}}
+                quranTranslationsLoaded=true;status.innerText='তালিকা প্রস্তুত। আরবি বা অর্থসহ পড়ার মোড নির্বাচন করুন।';updateQuranBrowseControls();
+            }catch(err){status.innerText='কোরআনের তালিকা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';console.warn(err);}
+        }
+    }
+    function setQuranReadingMode(mode) { quranReadingMode=mode==='translation'?'translation':'arabic';document.getElementById('quranArabicModeBtn')?.classList.toggle('option-pill-active',quranReadingMode==='arabic');document.getElementById('quranTranslationModeBtn')?.classList.toggle('option-pill-active',quranReadingMode==='translation');const trans=document.getElementById('quranTranslationSelect');if(trans)trans.disabled=quranReadingMode!=='translation'; }
+    function updateQuranBrowseControls() { const mode=document.getElementById('quranBrowseMode')?.value||'surah';document.getElementById('quranSurahSelectWrap')?.classList.toggle('hidden',mode!=='surah');document.getElementById('quranJuzSelectWrap')?.classList.toggle('hidden',mode!=='juz');document.getElementById('quranPageSelectWrap')?.classList.toggle('hidden',mode!=='page'); }
+    async function loadQuranSelection() {
+        const status=document.getElementById('quranApiStatus'),box=document.getElementById('quranVerses'),title=document.getElementById('quranReaderTitle');if(!status||!box)return;
+        const mode=document.getElementById('quranBrowseMode')?.value||'surah',id=mode==='surah'?document.getElementById('quranSurahSelect')?.value:mode==='juz'?document.getElementById('quranJuzSelect')?.value:document.getElementById('quranPageSelect')?.value;
+        const edition=document.getElementById('quranTranslationSelect')?.value||'bn.bengali';if(!id)return;
+        status.innerText='কোরআনের আয়াত লোড হচ্ছে...';box.innerHTML='<div class="glass-card p-5 rounded-xl text-center text-slate-300">লোড হচ্ছে...</div>';
+        try{
+            const base=mode==='surah'?`https://api.alquran.cloud/v1/surah/${id}`:mode==='juz'?`https://api.alquran.cloud/v1/juz/${id}`:`https://api.alquran.cloud/v1/page/${id}`;
+            const urls=[fetch(base+'/quran-uthmani')];if(quranReadingMode==='translation')urls.push(fetch(base+'/'+encodeURIComponent(edition)));
+            const responses=await Promise.all(urls);if(!responses[0].ok)throw new Error('আরবি পাঠ পাওয়া যায়নি');const arabic=(await responses[0].json()).data;
+            let translated=null;if(responses[1]){if(!responses[1].ok)throw new Error('নির্বাচিত অনুবাদ পাওয়া যায়নি');translated=(await responses[1].json()).data;}
+            const arAyahs=arabic.ayahs||[];const bnAyahs=translated?.ayahs||[];
+            if(title)title.innerText=mode==='surah'?`${arabic.name} • ${arabic.englishName}`:mode==='juz'?`পারা ${toBengaliNumber(id)}`:`হাফেজি পৃষ্ঠা ${toBengaliNumber(id)}`;
+            box.innerHTML=arAyahs.map((a,i)=>`<article class="glass-card rounded-2xl p-4 space-y-3"><div class="flex justify-between text-[10px] text-amber-300"><span>${mode==='surah'?'আয়াত':'আয়াত'} ${toBengaliNumber(a.numberInSurah||i+1)}</span><span>কোরআন ${toBengaliNumber(a.number)}</span></div><p lang="ar" dir="rtl" class="quran-arabic text-right text-2xl md:text-3xl leading-[2.2] text-amber-100">${escapeHtml(a.text)}</p>${quranReadingMode==='translation'?`<p class="border-t border-emerald-700/50 pt-3 text-sm leading-relaxed text-slate-100">${escapeHtml(bnAyahs[i]?.text||'অনুবাদ পাওয়া যায়নি')}</p>`:''}</article>`).join('');
+            status.innerText=`${toBengaliNumber(arAyahs.length)}টি আয়াত লোড হয়েছে। ${quranReadingMode==='translation'?'নির্বাচিত অনুবাদসহ।':'শুধু আরবি পাঠ।'}`;saveQuranBookmark(true);
+        }catch(err){box.innerHTML='<div class="glass-card p-5 rounded-xl text-center text-rose-200">কোরআন লোড হয়নি। অন্য অনুবাদ নির্বাচন করে বা কিছুক্ষণ পরে আবার চেষ্টা করুন।</div>';status.innerText=err.message||'ডেটা লোডে সমস্যা হয়েছে।';console.warn(err);}
+    }
+    function saveQuranBookmark(silent=false) { const info={mode:document.getElementById('quranBrowseMode')?.value||'surah',surah:document.getElementById('quranSurahSelect')?.value||'1',juz:document.getElementById('quranJuzSelect')?.value||'1',page:document.getElementById('quranPageSelect')?.value||'1',readingMode:quranReadingMode,edition:document.getElementById('quranTranslationSelect')?.value||'bn.bengali',savedAt:Date.now()};try{localStorage.setItem('annoor_quran_bookmark',JSON.stringify(info));if(!silent)showToast('শেষ পড়ার অবস্থান বুকমার্ক হয়েছে');}catch(_){if(!silent)showToast('বুকমার্ক সংরক্ষণ করা যায়নি','warning');}}
+    function restoreQuranBookmark() { try{const info=JSON.parse(localStorage.getItem('annoor_quran_bookmark')||'null');if(!info)return showToast('কোনো বুকমার্ক নেই','warning');initQuranReader().then(()=>{document.getElementById('quranBrowseMode').value=info.mode;updateQuranBrowseControls();document.getElementById('quranSurahSelect').value=info.surah;document.getElementById('quranJuzSelect').value=info.juz;document.getElementById('quranPageSelect').value=info.page||'1';document.getElementById('quranTranslationSelect').value=info.edition;setQuranReadingMode(info.readingMode);loadQuranSelection();});}catch(_){showToast('বুকমার্ক খোলা যায়নি','error');}}
+
     function initNewModules() {
         populateClassSelectors();
         const today = todayIsoDate();
@@ -5392,6 +5835,7 @@ body[data-palette="white"] * {
                     isha: format12Bn(t.Isha)
                 };
                 applyNamazValues(mapped);
+                updateRamadanDailyTimes();
                 saveOfflineSnapshot('namaz', mapped);
             })
             .catch(() => {});
