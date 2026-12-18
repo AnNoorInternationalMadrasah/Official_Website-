@@ -962,7 +962,7 @@ body[data-palette="white"] * {
     </div>
     <p class="text-emerald-100 text-xs mt-3" data-i18n="brandTitle">আন-নূর ইন্টারন্যাশনাল মাদ্রাসা</p>
     <p id="introStatusText" class="mt-3 text-xs text-emerald-100/85">বিসমিল্লাহির রাহমানির রাহিম তিলাওয়াত চলছে…</p>
-    <p id="introAudioHint" class="mt-2 text-[11px] text-amber-300 font-semibold">অডিও চালু না হলে স্ক্রিনে একবার স্পর্শ করুন।</p>
+    <p id="introAudioHint" class="mt-2 text-[11px] text-amber-300 font-semibold">একটু ধৈর্য ধরে শুনুন</p>
     <button id="introEnterButton" type="button" onclick="skipIntroSequence(event)" class="mt-4 px-4 py-2 rounded-xl border border-gold-400/70 bg-emerald-950/70 text-amber-200 text-xs font-bold shadow-lg">অডিও ছাড়া প্রবেশ করুন</button>
   </div>
 </div>
@@ -1027,7 +1027,8 @@ body[data-palette="white"] * {
     <div class="flex items-center w-full min-w-0 overflow-hidden">
         <span data-i18n="badgeNotice" class="bg-gold-500 text-emerald-950 px-2.5 py-0.5 font-bold rounded text-[10px] mr-2 flex-shrink-0 shadow">ঘোষণা</span>
         <div class="marquee-wrap" aria-label="সম্পূর্ণ নোটিশ">
-            <p id="liveNoticeBar" class="animate-marquee font-medium">২০২৭ শিক্ষাবর্ষে প্লে গ্রুপ হতে তৃতীয় শ্রেণি পর্যন্ত ভর্তি চলছে! আপনার সন্তানকে দ্বীনি ও আধুনিক শিক্ষায় শিক্ষিত করুন।</p>
+            <p id="liveNoticeBar" class="animate-marquee font-medium">২০২৭ শিক্ষাবর্ষে প্লে গ্রুপ হতে তৃতীয় শ্রেণি পর্যন্ত ভর্তি চলছে! আপনার সন্তানকে দ্বীনি ও জেনারেল 
+              শিক্ষায় শিক্ষিত করুন।</p>
         </div>
     </div>
     <div id="offlineStatusBadge" class="hidden bg-amber-500/20 text-amber-300 border border-amber-400/50 px-2.5 py-1 rounded-xl text-[11px] font-bold flex items-center gap-1.5 flex-shrink-0">
@@ -1091,7 +1092,7 @@ body[data-palette="white"] * {
         <div class="pointer-events-none absolute -right-8 -top-8 text-[130px] text-amber-200/10"><i class="fa-solid fa-moon"></i></div>
         <div class="relative z-10 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><span class="text-[10px] tracking-[.18em] text-amber-200/80">AN-NOOR • RAMADAN SPECIAL</span><h3 class="text-xl md:text-2xl font-bold text-amber-200 mt-1">রমজানকে স্বাগত জানান</h3><p id="ramadanStatusText" class="text-xs text-emerald-100 mt-1">সম্ভাব্য ১ রমজান: ৮ ফেব্রুয়ারি ২০২৭ • চাঁদ দেখার ওপর নির্ভরশীল</p></div>
+                <div><span class="text-[10px] tracking-[.18em] text-amber-200/80">AN-NOOR INTERNATIONAL MADRASAH • RAMADAN SPECIAL</span><h3 class="text-xl md:text-2xl font-bold text-amber-200 mt-1">রমজানকে স্বাগত জানান</h3><p id="ramadanStatusText" class="text-xs text-emerald-100 mt-1">সম্ভাব্য ১ রমজান: ৮ ফেব্রুয়ারি ২০২৭ • চাঁদ দেখার ওপর নির্ভরশীল</p></div>
                 <span class="rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-[10px] font-bold text-amber-100">রমজান ১৪৪৮ হিজরি</span>
             </div>
             <div class="grid grid-cols-5 gap-2 text-center" aria-label="রমজান কাউন্টডাউন">
@@ -1110,7 +1111,7 @@ body[data-palette="white"] * {
                 <div class="rounded-2xl bg-black/20 border border-amber-200/20 p-3"><div class="flex items-center gap-2 text-amber-100 text-xs font-bold"><i class="fa-solid fa-cloud-sun"></i> সেহরির শেষ সময়</div><p id="ramadanSehriTime" class="text-2xl text-white font-bold mt-1">নির্ধারণাধীন</p><p class="text-[10px] text-emerald-100/80">দিনাজপুর • ফজরের সময় অনুযায়ী যাচাই করুন</p></div>
                 <div class="rounded-2xl bg-black/20 border border-amber-200/20 p-3"><div class="flex items-center gap-2 text-amber-100 text-xs font-bold"><i class="fa-solid fa-sun"></i> ইফতারের সময়</div><p id="ramadanIftarTime" class="text-2xl text-white font-bold mt-1">নির্ধারণাধীন</p><p class="text-[10px] text-emerald-100/80">দিনাজপুর • মাগরিবের সময় অনুযায়ী যাচাই করুন</p></div>
             </div>
-            <p id="ramadanTimeSource" class="text-[10px] text-emerald-100/75">সময়সূচি অ্যাডমিন যাচাই ও হালনাগাদ করবেন। সরকারি চাঁদ দেখার ঘোষণায় রমজানের তারিখ এক দিন পরিবর্তিত হতে পারে।</p>
+            <p id="ramadanTimeSource" class="text-[10px] text-emerald-100/75"> সরকারি চাঁদ দেখার ঘোষণায় রমজানের তারিখ এক দিন পরিবর্তিত হতে পারে।</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div class="rounded-xl bg-white/5 border border-white/10 p-3"><b class="text-amber-200">সেহরির জন্য</b><p class="text-white mt-1" lang="ar" dir="rtl">بِسْمِ اللَّهِ</p><p id="ramadanSuhoorText" class="text-emerald-100">খাবার শুরুতে বিসমিল্লাহ বলুন। সেহরির জন্য নির্দিষ্ট সহিহ বাক্য বাধ্যতামূলক নয়।</p></div>
                 <div class="rounded-xl bg-white/5 border border-white/10 p-3"><b class="text-amber-200">ইফতারের দোয়া</b><p class="text-white mt-1 text-base" lang="ar" dir="rtl">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</p><p id="ramadanIftarText" class="text-emerald-100">পিপাসা দূর হলো, শিরা-উপশিরা সিক্ত হলো এবং ইনশাআল্লাহ সওয়াব সাব্যস্ত হলো। (সুনান আবু দাউদ ২৩৫৭)</p></div>
@@ -1130,11 +1131,11 @@ body[data-palette="white"] * {
                 <i class="fa-solid fa-mosque text-gold-400"></i><h3 data-i18n="secNamaz">আজকের নামাজের সময়সূচি</h3><span id="namazDateLabel" class="text-[10px] text-emerald-200 ml-auto">দিনাজপুর</span>
             </div>
             <div class="grid grid-cols-5 gap-1 text-center text-[11px] pt-1">
-                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazFajrLbl" class="text-slate-300">ফজর</p><p class="text-gold-300 font-bold mt-1" id="namazFajr">৫:০০</p></div>
-                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazDhuhrLbl" class="text-slate-300">জোহর</p><p class="text-gold-300 font-bold mt-1" id="namazDhuhr">১:০০</p></div>
+                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazFajrLbl" class="text-slate-300">ফজর</p><p class="text-gold-300 font-bold mt-1" id="namazFajr">৬:০০</p></div>
+                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazDhuhrLbl" class="text-slate-300">জোহর</p><p class="text-gold-300 font-bold mt-1" id="namazDhuhr">১:৩০</p></div>
                 <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazAsrLbl" class="text-slate-300">আসর</p><p class="text-gold-300 font-bold mt-1" id="namazAsr">৪:০০</p></div>
-                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazMaghribLbl" class="text-slate-300">মাগরিব</p><p class="text-gold-300 font-bold mt-1" id="namazMaghrib">৬:১০</p></div>
-                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazIshaLbl" class="text-slate-300">ইশা</p><p class="text-gold-300 font-bold mt-1" id="namazIsha">৭:২০</p></div>
+                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazMaghribLbl" class="text-slate-300">মাগরিব</p><p class="text-gold-300 font-bold mt-1" id="namazMaghrib">৬:২৩</p></div>
+                <div class="bg-emerald-950/60 rounded-lg p-2"><p data-i18n="namazIshaLbl" class="text-slate-300">ইশা</p><p class="text-gold-300 font-bold mt-1" id="namazIsha">৭:৩০</p></div>
             </div>
         </div>
         <div class="glass-card p-5 rounded-2xl space-y-2 border border-gold-500/30">
@@ -1150,12 +1151,12 @@ body[data-palette="white"] * {
         <div class="glass-card p-5 rounded-2xl space-y-2 border-t-4 border-emerald-500">
             <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-book-quran"></i></div>
             <h3 data-i18n="feat1Title" class="font-bold text-amber-300 text-sm">নূরানী ও মানসম্মত শিক্ষা</h3>
-            <p data-i18n="feat1Desc" class="text-xs text-slate-300 leading-relaxed">মানসম্মত নূরানী সিলেবাস, শুদ্ধ উচ্চারণ ও অভিজ্ঞ শিক্ষকদের নিবিড় পর্যবেক্ষণ।</p>
+            <p data-i18n="feat1Desc" class="text-xs text-slate-300 leading-relaxed">মানসম্মত ইকরা নূরানী সিলেবাস, শুদ্ধ উচ্চারণ ও অভিজ্ঞ শিক্ষকদের নিবিড় পর্যবেক্ষণ।</p>
         </div>
         <div class="glass-card p-5 rounded-2xl space-y-2 border-t-4 border-gold-500">
             <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-400 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-shield-halved"></i></div>
             <h3 data-i18n="feat2Title" class="font-bold text-amber-300 text-sm">শরয়ী ও নিরাপদ পরিবেশ</h3>
-            <p data-i18n="feat2Desc" class="text-xs text-slate-300 leading-relaxed">সিসিটিভি নিয়ন্ত্রিত সম্পূর্ণ নিরাপদ ও ইসলামী অনুশাসন সমৃদ্ধ সুশৃঙ্খল ক্যাম্পাস।</p>
+            <p data-i18n="feat2Desc" class="text-xs text-slate-300 leading-relaxed">সম্পূর্ণ নিরাপদ ও ইসলামী অনুশাসন সমৃদ্ধ সুশৃঙ্খল ক্যাম্পাস।</p>
         </div>
         <div class="glass-card p-5 rounded-2xl space-y-2 border-t-4 border-teal-500">
             <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-laptop-code"></i></div>
@@ -1167,7 +1168,7 @@ body[data-palette="white"] * {
     <div class="glass-card p-5 rounded-2xl space-y-3 border border-emerald-700/50">
         <h3 class="text-sm font-bold text-amber-300 border-b border-emerald-700/50 pb-2 flex items-center gap-2"><i class="fa-solid fa-calendar-star text-gold-400"></i> <span data-i18n="secEvents">আসন্ন ইভেন্ট ও প্রোগ্রাম</span></h3>
         <div id="eventsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3 bg-emerald-950/70 rounded-xl border border-emerald-700 text-xs"><p class="font-bold text-gold-300">অভিভাবক সমাবেশ</p><p class="text-slate-300 mt-1">২৫ নভেম্বর ২০২৬ • মাদ্রাসা প্রাঙ্গণ</p></div>
+            <div class="p-3 bg-emerald-950/70 rounded-xl border border-emerald-700 text-xs"><p class="font-bold text-gold-300">অভিভাবক সমাবেশ</p><p class="text-slate-300 mt-1">জানানো হবে ইনশাআল্লাহ • মাদ্রাসা প্রাঙ্গণ</p></div>
             <div class="p-3 bg-emerald-950/70 rounded-xl border border-emerald-700 text-xs"><p class="font-bold text-gold-300">বার্ষিক প্রতিযোগিতা অনুষ্ঠান</p><p class="text-slate-300 mt-1">জানানো হবে ইনশাআল্লাহ • মাদ্রাসা প্রাঙ্গণ</p></div>
         </div>
     </div>
@@ -1189,7 +1190,7 @@ body[data-palette="white"] * {
         <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2"><i class="fa-solid fa-circle-info text-gold-400"></i> <span data-i18n="secAboutUs">আমাদের সম্পর্কে</span></h3>
         <p data-i18n="aboutUsDesc" class="text-xs md:text-sm text-slate-300 leading-relaxed">আন-নূর ইন্টারন্যাশনাল মাদ্রাসা। দিনাজপুরের একটি অন্যতম দ্বীনি ও আধুনিক শিক্ষাপ্রতিষ্ঠান, যেখানে শিশুদের কুরআন, হাদিস ও আধুনিক শিক্ষার সমন্বয়ে গড়ে তোলা হয়। আমাদের অভিজ্ঞ শিক্ষকমণ্ডলী ও সুশৃঙ্খল পরিবেশ শিক্ষার্থীদের নৈতিক ও একাডেমিক উৎকর্ষ নিশ্চিত করে।</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <div class="bg-emerald-950/60 rounded-xl p-3 text-xs"><i class="fa-solid fa-book text-gold-400 mr-1"></i><b class="text-gold-300">০১</b><p class="text-slate-300 mt-1">শুদ্ধ কুরআন তিলাওয়াত ও প্রাথমিক ইসলামিক শিক্ষা ২য় এবং ৩য় শ্রেণির শিক্ষার্থী।</p></div>
+            <div class="bg-emerald-950/60 rounded-xl p-3 text-xs"><i class="fa-solid fa-book text-gold-400 mr-1"></i><b class="text-gold-300">০১</b><p class="text-slate-300 mt-1">২য় এবং ৩য় শ্রেণির শিক্ষার্থীদের শুদ্ধ কুরআন তিলাওয়াত ও প্রাথমিক ইসলামিক শিক্ষা ।</p></div>
             <div class="bg-emerald-950/60 rounded-xl p-3 text-xs"><i class="fa-solid fa-brain text-gold-400 mr-1"></i><b class="text-gold-300">০২</b><p class="text-slate-300 mt-1">প্রশিক্ষণপ্রাপ্ত শিক্ষকমন্ডলী দ্বারা বাংলা, ইংরেজি, আরবি, লেখা সুন্দর করার সু-ব্যবস্থা।</p></div>
             <div class="bg-emerald-950/60 rounded-xl p-3 text-xs"><i class="fa-solid fa-graduation-cap text-gold-400 mr-1"></i><b class="text-gold-300">০৩</b><p class="text-slate-300 mt-1">বাংলা, ইংরেজি, গণিত, আরবি, সাধারণ জ্ঞান ও বিজ্ঞান বিষয়ে পাঠদান।</p></div>
         </div>
@@ -1204,7 +1205,7 @@ body[data-palette="white"] * {
         <h3 class="text-sm font-bold text-amber-300 border-b border-emerald-700/50 pb-2 flex items-center gap-2"><i class="fa-solid fa-address-book text-gold-400"></i> <span data-i18n="secContact">যোগাযোগ করুন</span></h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div class="flex items-start gap-2"><i class="fa-solid fa-location-dot text-gold-400 mt-0.5"></i><p data-i18n="contactAddress">৭ নং উপশহর, সদর, দিনাজপুর</p></div>
-            <div class="flex items-start gap-2"><i class="fa-solid fa-phone text-gold-400 mt-0.5"></i><p>০১৭৯৭১১১৫৪২, ০১৭২২৯৮০৮৯৭</p></div>
+            <div class="flex items-start gap-2"><i class="fa-solid fa-phone text-gold-400 mt-0.5"></i><p>০১৭৯৭১১১৫৪২, ০১৭২২৯৮০৮৯৭ , ০১৫৪০০৫৫৩১৪</p></div>
             <div class="flex items-start gap-2"><i class="fa-solid fa-envelope text-gold-400 mt-0.5"></i><p>info@annoor-madrasa.edu.bd</p></div>
             <div class="flex items-start gap-2"><i class="fa-solid fa-clock text-gold-400 mt-0.5"></i><p data-i18n="contactHours">শনি–বৃহস্পতি, সকাল ০৮:৩০ থেকে বিকেল ০৩:০০ টা পর্যন্ত</p></div>
         </div>
@@ -1348,14 +1349,14 @@ body[data-palette="white"] * {
         <div id="tasbihLibraryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div class="flex items-center justify-between text-xs"><button onclick="changeIslamicPage('tasbih',-1)" class="rounded-lg border border-slate-500/40 px-3 py-2">আগের ১০টি</button><span id="tasbihPageLabel" class="text-slate-400"></span><button onclick="changeIslamicPage('tasbih',1)" class="rounded-lg border border-slate-500/40 px-3 py-2">পরের ১০টি</button></div>
     </div>
     <div id="islamicDuaPane" class="hidden space-y-3"><div id="duaLibraryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div><div class="flex items-center justify-between text-xs"><button onclick="changeIslamicPage('dua',-1)" class="rounded-lg border border-slate-500/40 px-3 py-2">আগের ১০টি</button><span id="duaPageLabel" class="text-slate-400"></span><button onclick="changeIslamicPage('dua',1)" class="rounded-lg border border-slate-500/40 px-3 py-2">পরের ১০টি</button></div></div>
-    <div class="rounded-xl border border-slate-500/30 bg-slate-900/30 p-3 text-[10px] text-slate-400">কার্ডের সংখ্যা ডেটাবেসে যোগ করা যাচাইকৃত কনটেন্টের ওপর নির্ভর করবে। ৫০০টি করে হাদিস, তাসবিহ ও দোয়ার সম্পূর্ণ সংগ্রহ তৈরি করতে অ্যাডমিন প্যানেল থেকে প্রামাণ্য উৎসসহ JSON ডেটা ইমপোর্ট করতে হবে।</div>
+    <div class="rounded-xl border border-slate-500/30 bg-slate-900/30 p-3 text-[10px] text-slate-400">৫০০টি করে হাদিস, তাসবিহ ও দোয়া সম্পূর্ণ</div>
 </div>
 
 <!-- ========== 4. ADMISSION ========== -->
 <div id="admissionSection" class="hidden max-w-2xl mx-auto glass-card p-6 rounded-3xl shadow-2xl border border-gold-500/30 space-y-4 tab-content">
     <div class="text-center border-b border-emerald-700/50 pb-3">
         <h3 class="text-lg font-bold text-amber-300"><i class="fa-solid fa-user-plus text-gold-400 mr-2"></i> <span data-i18n="admTitle">অনলাইন ভর্তি ফর্ম</span></h3>
-        <p data-i18n="admSub" class="text-xs text-slate-300 mt-1">ফর্ম পূরণ করে জমা দিন, আমাদের টিম আপনার সাথে যোগাযোগ করবে।</p>
+        <p data-i18n="admSub" class="text-xs text-slate-300 mt-1">ফর্ম পূরণ করে জমা দিন, মাদ্রাসার অফিস থেকে আপনার সাথে যোগাযোগ করা হবে ইনশাআল্লাহষ।</p>
     </div>
     <form onsubmit="submitAdmission(event)" class="space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1524,14 +1525,15 @@ body[data-palette="white"] * {
                     <span class="w-6 h-6 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-300">১</span>
                     <h4 data-i18n="pol1Title">ভর্তি ও মাসিক বেতন নীতিমালা</h4>
                 </div>
-                <p data-i18n="pol1Desc" class="text-slate-300 leading-relaxed">প্রতি মাসের ১০ তারিখের মধ্যে চলমান মাসের বেতন পরিশোধ করতে হবে। বিশেষ প্রয়োজনে কর্তৃপক্ষের সাথে আলোচনা সাপেক্ষে ছাড় ও কিস্তির সুবিধা রয়েছে।</p>
+                <p data-i18n="pol1Desc" class="text-slate-300 leading-relaxed">প্রতি মাসের ১০ তারিখের মধ্যে চলমান মাসের বেতন পরিশোধ করতে হবে। বিশেষ প্রয়োজনে কর্তৃপক্ষের সাথে আলোচনা সাপেক্ষে সিমিত
+                  ঞসুবিধা রয়েছে।</p>
             </div>
             <div class="p-4 rounded-2xl bg-emerald-950/75 border border-emerald-700/70 space-y-1.5">
                 <div class="flex items-center gap-2 text-amber-300 font-bold">
                     <span class="w-6 h-6 rounded-lg bg-amber-400/20 flex items-center justify-center text-amber-300">২</span>
                     <h4 data-i18n="pol2Title">উপস্থিতি, পোশাক ও শৃঙ্খলা নীতিমালা</h4>
                 </div>
-                <p data-i18n="pol2Desc" class="text-slate-300 leading-relaxed">সকল শিক্ষার্থীকে নির্ধারিত সুন্নতি ও মার্জিত ইউনিফর্ম পরিধান করে সকাল ০৮:৩০ টার মধ্যে মাদ্রাসায় উপস্থিত থাকতে হবে। অনুপস্থিত থাকলে অভিভাবককে জানাতে হবে।</p>
+                <p data-i18n="pol2Desc" class="text-slate-300 leading-relaxed">সকল শিক্ষার্থীকে প্রতিষ্ঠানের নির্ধারিত সুন্নতি ও মার্জিত ইউনিফর্ম পরিধান করে সকাল ০৮:৩০ টার মধ্যে মাদ্রাসায় উপস্থিত থাকতে হবে। অনুপস্থিত থাকলে নির্ধারিত জরিমানা প্রদান করতে হবে।</p>
             </div>
             <div class="p-4 rounded-2xl bg-emerald-950/75 border border-emerald-700/70 space-y-1.5">
                 <div class="flex items-center gap-2 text-amber-300 font-bold">
@@ -1567,7 +1569,7 @@ body[data-palette="white"] * {
             <div class="p-3.5 rounded-xl bg-emerald-950/75 border border-emerald-700/60 space-y-1">
                 <p class="text-[11px] text-emerald-300 font-semibold" data-i18n="aboutDevLbl">ডেভেলপার পরিচিতি</p>
                 <p class="font-bold text-amber-300">HM Abu Sayed Misbah</p>
-                <p class="text-slate-300">Full-Stack Islamic EdTech Developer</p>
+                <p class="text-slate-300">Teacher at this madrasa & Islamic EdTech Developer</p>
             </div>
         </div>
     </div>
